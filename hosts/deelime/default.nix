@@ -7,6 +7,7 @@ in
 
   homelab = {
     enable = true;
+    wan = "ens3";
     services.nginx.enable = true;
     services.xray.enable = true;
     services.traefik.enable = true;

@@ -16,7 +16,10 @@ in {
     # `sudo sysctl --system`
     #
     # ports = ["127.0.0.1:${toString scfg.httpPort}:80" "127.0.0.1:${toString scfg.httpsPort}:443"];
-    ports = ["${toString scfg.httpPort}:80" "${toString scfg.httpsPort}:443"];
+    ports = [
+      "${hostConfig.publicIp4}:${toString scfg.httpPort}:80"
+      "${hostConfig.publicIp4}:${toString scfg.httpsPort}:443"
+    ];
     volumes = [
       "${nginxConf}:/etc/nginx/nginx.conf:ro"
       "/var/log/nginx:/var/log/nginx"

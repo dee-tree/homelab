@@ -24,7 +24,7 @@ in {
       "traefik.docker.network" = "revproxy";
       "traefik.http.routers.obsidian.service" = "obsidian";
       "traefik.http.services.obsidian.loadbalancer.server.port" = "5984";
-      "traefik.http.routers.obsidian.entrypoints" = "websec-exposed";
+      "traefik.http.routers.obsidian.entrypoints" = "websec,websec-exposed";
       "traefik.http.routers.obsidian.tls" = "true";
       "traefik.http.routers.obsidian.tls.certresolver" = "production";
     };

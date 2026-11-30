@@ -31,7 +31,7 @@ in {
   systemd.services.wg-mesh = {
     wantedBy = ["system-manager.target"];
     after = ["network-online.target"];
-    path = [pkgs.wireguard-tools pkgs.iproute2];
+    path = [pkgs.wireguard-tools pkgs.iproute2 pkgs.iptables];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -43,21 +43,4 @@ in {
       ExecStop = "${pkgs.wireguard-tools}/bin/wg-quick down ${wgConfig}/wg0.conf";
     };
   };
-  systemd.services.nat-mesh = {
-      description = "Mesh NAT and forwarding rules";
-      wantedBy = [ "system-manager.target" ];
-      after = [ "network-online.target" "ufw.service" ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = [
-          "${pkgs.systemd}/lib/systemd/systemd-sysctl"
-          "${pkgs.nftables}/bin/nft -f /etc/nftables.d/mesh-nat.nft"
-          "/usr/sbin/ufw route allow in on wg0 out on ens3" # TODO: ens3 to config
-        ];
-        ExecStop = [
-          "-${pkgs.nftables}/bin/nft delete table ip mesh_nat"
-        ];
-      };
-    };
 }
