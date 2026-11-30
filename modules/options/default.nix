@@ -82,5 +82,9 @@ in {
           };
         }
     );
+
+    mesh = import ./mesh.nix {
+      inherit lib;
+    };
   };
 }
