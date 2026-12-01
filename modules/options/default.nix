@@ -82,5 +82,9 @@ in {
           };
         }
     );
+
+    monitoring = import ./monitoring.nix {
+      inherit lib;
+    };
   };
 }
