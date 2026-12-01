@@ -1,0 +1,33 @@
+{
+  hostConfig,
+  config,
+  scfg,
+  lib,
+  pkgs,
+  ...
+}: let
+  yaml = pkgs.format.yaml {};
+  alertManagerConfig = yaml "alertmanager.yml" (import ./config/alertmanager.yml.nix {inherit hostConfig lib;});
+in {
+  main = {
+    volumes = [
+      "${alertManagerConfig}:/etc/alertmanager/alertmanager.yml:ro"
+      # "${secretsDir}:/secrets:ro" # TODO: sops
+      "${scfg.stateDir}:/alertmanager"
+    ];
+    network = ["monitoring.network"];
+    labels = {
+    };
+    exec = lib.concatStringsSep " " [
+      "--config.file=/etc/alertmanager/alertmanager.yml"
+      "--storage.path=/alertmanager"
+    ];
+    extraConfig = {
+      Container.HealthCmd = "wget -q --spider http://127.0.0.1:9093/-/ready || exit 1";
+      Unit = {
+        # Requires = ["sops-nix.service"];
+        # After = ["sops-nix.service"];
+      };
+    };
+  };
+}

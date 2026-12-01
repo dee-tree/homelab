@@ -62,8 +62,9 @@ in {
     };
 
     users = lib.mergeAttrsList [
-      (user "worker" 800 0 "System user capable running services")
-      (user "backup" 891 1 "System user capable backing services persistend data up")
+      (user "worker"     800 0 "System user capable running services")
+      (user "backup"     891 1 "System user capable backing services persistend data up")
+      (user "monitoring" 810 2 "System user responsible for host monitoring organization")
     ];
 
     domain = mkOption {

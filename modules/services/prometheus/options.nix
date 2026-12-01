@@ -8,7 +8,7 @@ in {
     default = "${home}/data/prometheus";
     description = "Path to persistent data on the host";
   };
-  
+
   retention = mkOption {
     type = types.str;
     default = "90d";

@@ -19,5 +19,6 @@ in
 
     users.worker.name = "worker";
     users.backup.name = "homelab-backup";
+    users.monitoring.name = "monitoring";
   };
 }

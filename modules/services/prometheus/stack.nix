@@ -8,6 +8,10 @@
 }: let
   yaml = pkgs.format.yaml {};
   prometheusConfig = yaml "prometheus.yml" (import ./config/prometheus.yml.nix {inherit hostConfig lib;});
+
+  ruleFiles = lib.attrNames (lib.filterAttrs (name: type: type == "regular") (builtins.readDir ./rules));
+  ruleGroups = map (name: import (./${name}) {inherit name;}) ruleFiles;
+  rulesFile = yaml.generate "rules.yml" {groups = ruleGroups;};
 in {
   main = {
     volumes = [
@@ -15,9 +19,7 @@ in {
       "${rulesFile}:/etc/prometheus/rules.yml:ro"
       "${scfg.dataDir}:/prometheus"
     ];
-    network = [
-      "revproxy.network"
-    ];
+    network = ["monitoring.network"];
     labels = {
     };
     exec = lib.concatStringsSep " " [
