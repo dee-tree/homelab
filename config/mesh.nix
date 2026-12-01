@@ -6,8 +6,8 @@
   hosts = {
     deelime = {
       internalIp = "10.100.0.1";
-      wgPubKey = "19MZyeVm5Kvm1I2BZzxAlaIr9ly4YvlwgTXnV898iHg="; # TODO: replace with real value after secrets
-      vlessPubKey = "...??";
+      wgPubKey = "TO5MxVwN802lXtqbdZHaA6YbZnbJJsE6O6bWtK6IbEo=";
+      vlessPubKey = "...??"; # TODO: add with sops
     };
     deeberry = {
       internalIp = "10.100.1.1";

@@ -13,7 +13,7 @@
     # ${hostname}
     [Peer]
     PublicKey = ${mcfg.wgPubKey}
-    AllowedIPs = 10.100.1.0/${sub}
+    AllowedIPs = ${mcfg.internalIp}/${sub}
     # PersistentKeepalive = 25
   '';
 
@@ -24,9 +24,9 @@ in ''
   [Interface]
   Address    = ${internalIp}/${sub}
   ListenPort = 51820            # firewall: NOT open publicly, only reached via xray on loopback
-  PrivateKey = EOd51Bz4BD6nmFkJuFWWf4Kq1ukagi9y+C7xQlsxt2o= # TODO: do not use it. Only show for example
   MTU        = 1280
 
+  PostUp   = wg set %i private-key ${scfg.privateKeyFile} # load PrivateKey on PostUp; this allows to avoid storing it in nix store unencrypted
   PostUp   = iptables -I FORWARD 1 -i %i -o ${cfg.wan} -j ACCEPT
   PostUp   = iptables -I FORWARD 2 -i ${cfg.wan} -o %i -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
   # NATing ethernet access

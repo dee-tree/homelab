@@ -4,7 +4,7 @@
   privateKey
 }: let
   scfg = cfg.services.xray;
-  verbose = cfg.verbose || scfg.verbose || true; # TODO: remove verbosity
+  verbose = cfg.verbose || scfg.verbose;
   mkClient = client: {
     email = client.username;
     flow = "xtls-rprx-vision";
