@@ -6,41 +6,35 @@
   ...
 }: let
   isHub = cfg.mesh.hub == cfg.hostname;
-  wgConfig = pkgs.writeTextDir "wg0.conf" (import ./config/hub.conf.nix {
+  confFile = if isHub then ./config/hub.conf.nix else ./config/spoke.conf.nix;
+  wgConfig = pkgs.writeTextDir "wg0.conf" (import confFile {
     inherit cfg scfg lib;
   });
-in {
-  environment.etc."sysctl.d/90-mesh.conf".text = ''
-    net.ipv4.ip_forward = ${
-      if isHub
-      then "1"
-      else "0"
-    }  # only if peers will forward through the hub
-  '';
-
-  # TODO: extract ens3 into config
-  environment.etc."nftables.d/mesh-nat.nft".text = ''
-      table ip mesh_nat {
-        chain postrouting {
-          type nat hook postrouting priority srcnat; policy accept;
-          ip saddr ${cfg.mesh.subnet} oifname "ens3" masquerade
-        }
-      }
+in
+  # TODO: cannot refer to cfg here due to import in outside.
+  # assert cfg.mesh.enable || throw "Mesh configuration should be enabled if wireguard is enabled"; 
+  {
+    environment.etc."sysctl.d/90-mesh.conf".text = ''
+      net.ipv4.ip_forward = ${
+        if isHub
+        then "1"
+        else "0"
+      }  # only if peers will forward through the hub
     '';
 
-  systemd.services.wg-mesh = {
-    wantedBy = ["system-manager.target"];
-    after = ["network-online.target"];
-    path = [pkgs.wireguard-tools pkgs.iproute2 pkgs.iptables];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      Restart = "on-failure";
-      RestartSec = 5;
-      # LoadCredential = "wg-key:${scfg.secrets.wgPrivateKey}";
-      # ExecStartPre = render;
-      ExecStart = "${pkgs.wireguard-tools}/bin/wg-quick up ${wgConfig}/wg0.conf";
-      ExecStop = "${pkgs.wireguard-tools}/bin/wg-quick down ${wgConfig}/wg0.conf";
+    systemd.services.wg-mesh = {
+      wantedBy = ["system-manager.target"];
+      after = ["network-online.target"];
+      path = [pkgs.wireguard-tools pkgs.iproute2 pkgs.iptables];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        Restart = "on-failure";
+        RestartSec = 5;
+        # LoadCredential = "wg-key:${scfg.secrets.wgPrivateKey}";
+        # ExecStartPre = render;
+        ExecStart = "${pkgs.wireguard-tools}/bin/wg-quick up ${wgConfig}/wg0.conf";
+        ExecStop = "${pkgs.wireguard-tools}/bin/wg-quick down ${wgConfig}/wg0.conf";
+      };
     };
-  };
-}
+  }

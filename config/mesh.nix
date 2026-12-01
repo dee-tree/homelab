@@ -1,4 +1,5 @@
 {
+  enable = true; # Could be configured per-host
   hub = "deelime";
   # lib.last (lib.splitString "/" mesh.subnet)
   subnet = "10.100.0.0/16";
@@ -10,7 +11,12 @@
     };
     deeberry = {
       internalIp = "10.100.1.1";
-      wgPubKey = "...";
+      wgPubKey = "NDsqH6MBiuWYuJ5zXu3PwABoMHUiJSoDP7HVogDnuEc="; # TODO: replace with real value after secrets
+      vlessPubKey = "...";
+    };
+    hawk = {
+      internalIp = "10.100.1.2";
+      wgPubKey = "oYcM8wjdsuVty8T/q7L04I7yWAovPJsLc6qLOziDOjs="; # TODO: replace with real value after secrets
       vlessPubKey = "...";
     };
     #  TODO: add nodes

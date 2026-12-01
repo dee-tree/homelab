@@ -22,6 +22,7 @@
     };
   };
 in {
+  enable = mkEnableOption "Should mesh network be enabled on this host";
   hub = mkOption {
     type = types.str;
     description = "Hub node hostname for mesh network";
