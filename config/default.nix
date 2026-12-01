@@ -19,5 +19,6 @@
           scfg = cfg.services.${service};
         }
     );
+    mesh = import ./mesh.nix;
   };
 in (lib.genAttrs hostnames mkHostConfig)

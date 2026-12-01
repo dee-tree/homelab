@@ -32,7 +32,7 @@ in
     })
 
     (if system != null then lib.mkIf userOk (system {
-      inherit config lib scfg user pkgs;
+      inherit config cfg lib scfg user pkgs;
     }) else {})
   ]);
 }

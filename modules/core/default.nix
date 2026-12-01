@@ -32,6 +32,11 @@ in {
     useUserPackages = true;
   };
 
+  # encryption
+  sops = {
+    age.keyFile = "/var/lib/sops/key.txt";
+  };
+
   systemd.tmpfiles.rules = logDirs ++
   [
     "d /var/lib/traefik/acme 0700 ${cfg.users.worker.name} ${cfg.users.worker.name} -"

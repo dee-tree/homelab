@@ -71,6 +71,17 @@ in {
       description = "Domain name backed the server";
     };
 
+    wan = mkOption {
+      type = types.str;
+      description = "Phisical interface name on the node";
+      example = "eth0";
+    };
+
+    publicIp4 = mkOption {
+      type = types.str;
+      description = "Public IPv4 address of the node";
+    };
+
     verbose = mkEnableOption "Should verbose logging be enabled for the whole host";
 
     services = lib.genAttrs services (
@@ -84,6 +95,10 @@ in {
     );
 
     monitoring = import ./monitoring.nix {
+      inherit lib;
+    };
+
+    mesh = import ./mesh.nix {
       inherit lib;
     };
   };

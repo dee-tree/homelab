@@ -13,8 +13,6 @@
   certsDir = "/etc/traefik/certs";
 in {
   main = {
-    # image = "${scfg.image}:${scfg.label}";
-
     volumes = [
       "${crowdsecConf}:/${dynamicConfigDir}/crowdsec.yaml" # Routing/dynamic configuration
       "${hostConfig.services.crowdsec.traefikBouncer.apiKeyFile}:/run/traefik/secrets/crowdsec-bouncer-key:ro" # crowdsec LAPI key
@@ -26,6 +24,10 @@ in {
     ];
     network = [
       "revproxy.network"
+    ];
+    ports = [
+      "${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:80:88"
+      "${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:443:4433"
     ];
     labels = {
       "traefik.enable" = "true";
@@ -108,7 +110,7 @@ in {
         # crowdsec plugin
         # https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
         "--experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-        "--experimental.plugins.bouncer.version=v1.8.2"
+        "--experimental.plugins.bouncer.version=v${scfg.firewallBouncerVersion}"
       ];
       Container.HealthCmd = builtins.toJSON [
         "traefik"

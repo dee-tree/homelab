@@ -12,9 +12,10 @@
       COUCHDB_USER=${config.sops.placeholder."obsidian-livesync/couchdb_user"}
       COUCHDB_PASSWORD=${config.sops.placeholder."obsidian-livesync/couchdb_password"}
     '';
-    home.activation.couchdbDirs = config.lib.dag.entryBefore ["writeBoundary"] ''
-      mkdir -p ${scfg.dataDir}/data
-    '';
+    # error during activation on backup-restored directory
+    # home.activation.couchdbDirs = config.lib.dag.entryBefore ["writeBoundary"] ''
+    #   mkdir -p ${scfg.dataDir}/data
+    # '';
   };
 
   service = mkPodmanService {

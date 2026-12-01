@@ -13,6 +13,7 @@
 
   realityInbound = {
     tag = "reality-in";
+    # listen = "0.0.0.0";
     port = "443";
     protocol = "vless";
     settings = {
@@ -54,9 +55,49 @@
     };
   };
 
+  wgLocalOutbound = {
+    tag = "to-wg";
+    protocol = "freedom";
+    settings = {
+      redirect = "host.containers.internal:51820";
+      finalRules = [
+        {
+          action = "allow";
+          network = "udp";
+          port = "51820";
+          ip = ["169.254.1.2/32"]; # TODO: podman address - isolate?
+        }
+      ];
+    };
+  };
+
+  freedomOutbound = {
+    tag = "direct";
+    protocol = "freedom";
+  };
+
+  routing = [
+    {
+      user = [ "<nonono>" ];
+      network = "udp";
+      outboundTag = "to-wg";
+    }
+    {
+      user = [ "<nonono>" ];
+      outboundTag = "direct";
+    }
+  ];
+
   inbounds =
     []
     ++ lib.optional scfg.enableVlessInbound realityInbound;
+
+  outbounds = [
+    {
+      tag = "blocked";
+      protocol = "blackhole";
+    }
+  ] ++ [freedomOutbound wgLocalOutbound];
 in
   assert inbounds != []; # At least 1 inbound should present
 
@@ -78,16 +119,8 @@ in
           else "warning";
       };
       inherit inbounds;
-      outbounds = [
-        {
-          tag = "direct";
-          protocol = "freedom";
-        }
-        {
-          tag = "blocked";
-          protocol = "blackhole";
-        }
-      ];
+      inherit outbounds;
+      routing.rules = routing;
       policy = {
         levels = {
           "0" = {

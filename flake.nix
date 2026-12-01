@@ -51,6 +51,7 @@
       else
         system-manager.lib.makeSystemConfig {
           modules = [
+            sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             self.systemModules.homelab
             ./hosts/${hostname}
