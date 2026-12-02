@@ -10,7 +10,16 @@ in {
 
   stateDir = mkOption {
     type = types.path;
-    default = "${home}/grafana/state";
+    default = "${home}/data/grafana/state";
     description = "Directory of persistent state data storage";
+  };
+
+  adminUsername = mkOption {
+    type = types.str;
+    description = "Admin username";
+  };
+  adminPasswordFile = mkOption {
+    type = types.path;
+    description = "File containing password to admin of grafana";
   };
 }

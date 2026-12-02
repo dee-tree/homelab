@@ -53,7 +53,6 @@ in {
     "d /var/lib/monitoring/data/prometheus    0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
     "d /var/lib/monitoring/data/alertmanager  0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
     "d /var/lib/monitoring/data/alertmanager/state  0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
-    "d /var/lib/monitoring/data/grafana       0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
     "d /var/lib/monitoring/data/ntfy          0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
     "d /var/lib/monitoring/data/node-exporter 0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
   ];

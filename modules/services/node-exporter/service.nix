@@ -27,11 +27,11 @@ in {
         "${pkgs.prometheus-node-exporter}/bin/node_exporter"
         "--web.listen-address=${internalIp}:${toString scfg.port}"
         "--collector.systemd"
-        "--collector.systemd.unit-include='^(${lib.concatStringsSep "|" systemdCollectors})\\.service$'"
+        "--collector.systemd.unit-include='^(${lib.concatStringsSep "|" systemdCollectors})[.].service$$'"
         # "--collector.textfile.directory=${textfileDir}"
         "--no-collector.wifi"
       ];
-      DynamicUser = true;
+      User = cfg.users.${scfg.runtimeUser}.name;
       Restart = "on-failure";
       RestartSec = "5s";
       NoNewPrivileges = true;

@@ -1,0 +1,15 @@
+{...}: {
+  apiVersion = 1;
+  providers = [
+    {
+      name = "homelab";
+      type = "file";
+      updateIntervalSeconds = 30;
+      allowUiUpdates = false;
+      options = {
+        path = "/var/lib/grafana-dashboards";
+        foldersFromFilesStructure = true;
+      };
+    }
+  ];
+}

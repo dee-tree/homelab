@@ -20,6 +20,7 @@ in
     services.node-exporter.enable = true;
     services.ntfy.enable = true;
     services.alertmanager.enable = true;
+    services.grafana.enable = true;
 
     users.worker.name = "worker";
     users.backup.name = "homelab-backup";

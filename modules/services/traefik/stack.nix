@@ -12,11 +12,12 @@
     inherit lib;
     cfg = hostConfig;
   });
-  
+
   ntfyConfig = yaml.generate "ntfy.yml" (import ./config/dynamic.ntfy.yml.nix {inherit hostConfig scfg lib;});
+  grafanaConfig = yaml.generate "grafana.yml" (import ./config/dynamic.grafana.yml.nix {inherit hostConfig scfg lib;});
 in {
   main = {
-    volumes = [
+    volumes = ([
       "${crowdsecConf}:/${dynamicConfigDir}/crowdsec.yaml" # Routing/dynamic configuration
       "${hostConfig.services.crowdsec.traefikBouncer.apiKeyFile}:/run/traefik/secrets/crowdsec-bouncer-key:ro" # crowdsec LAPI key
       "%t/podman/podman.sock:/var/run/docker.sock"
@@ -24,7 +25,8 @@ in {
       "/var/lib/traefik/acme/acme-staging.json:${certsDir}/acme-staging.json" # SSL certificates
 
       "/var/log/traefik:/var/log/traefik"
-    ] ++ lib.optional hostConfig.services.ntfy.enable "${ntfyConfig}:/${dynamicConfigDir}/ntfy.yaml";
+    ] ++ lib.optional hostConfig.services.ntfy.enable "${ntfyConfig}:/${dynamicConfigDir}/ntfy.yaml")
+    ++ lib.optional hostConfig.services.grafana.enable "${grafanaConfig}:/${dynamicConfigDir}/grafana.yaml";
     network = [
       "revproxy.network"
     ];
