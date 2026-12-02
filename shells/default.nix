@@ -5,11 +5,8 @@
 flake-utils.lib.eachDefaultSystem (
   system: let
     pkgs = nixpkgs.legacyPackages.${system};
-    do-as = import ./lib/do-as.nix { inherit pkgs; };
-    testNtfyLocal = pkgs.writeShellApplication {
-      name = "test-ntfy-local";
-      
-    };
+    doas = import ./lib/doas.nix { inherit pkgs; };
+    testNtfyLocal = import ./lib/test-ntfy-local.nix { inherit pkgs; };
 
     initSecretIdentity = pkgs.writeShellApplication {
       name = "init-secret-identity";
@@ -41,7 +38,7 @@ flake-utils.lib.eachDefaultSystem (
   in {
     # Exposed as public non-standardized API for flake
     homelab = {
-      inherit do-as initSecretIdentity;
+      inherit doas testNtfyLocal initSecretIdentity;
     };
 
     # Exposed as flake dev-shell
@@ -50,7 +47,8 @@ flake-utils.lib.eachDefaultSystem (
         sops
         age
         jq
-        do-as
+        doas
+        testNtfyLocal
         initSecretIdentity
       ];
       shellHook = ''
@@ -70,9 +68,13 @@ flake-utils.lib.eachDefaultSystem (
         type = "app";
         program = "${initSecretIdentity}/bin/init-secret-identity";
       };
-      do-as = {
+      doas = {
         type = "app";
-        program = "${do-as}/bin/do-as";
+        program = "${doas}/bin/doas";
+      };
+      test-ntfy-local = {
+        type = "app";
+        program = "${testNtfyLocal}/bin/test-ntfy-local";
       };
     };
   }

@@ -1,9 +1,11 @@
 # system-manager module
 {pkgs, ...}: let
-  do-as = import ./lib/do-as.nix {inherit pkgs;};
+  doas = import ./lib/doas.nix {inherit pkgs;};
+  testNtfyLocal = import ./lib/test-ntfy-local.nix {inherit pkgs;};
 in {
   # Exposed as system-level package to the host
   config.environment.systemPackages = [
-    do-as
+    doas
+    testNtfyLocal
   ];
 }
