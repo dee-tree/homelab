@@ -6,8 +6,8 @@
   pkgs,
   ...
 }: let
-  yaml = pkgs.format.yaml {};
-  alertManagerConfig = yaml "alertmanager.yml" (import ./config/alertmanager.yml.nix {inherit hostConfig lib;});
+  yaml = pkgs.formats.yaml {};
+  alertManagerConfig = yaml.generate "alertmanager.yml" (import ./config/alertmanager.yml.nix {inherit hostConfig lib;});
 in {
   main = {
     volumes = [

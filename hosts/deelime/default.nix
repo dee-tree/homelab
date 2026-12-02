@@ -16,6 +16,9 @@ in
     services.restic.enable = true;
     services.obsidian-livesync.enable = true;
     services.wireguard.enable = true;
+    services.prometheus.enable = true;
+    services.node-exporter.enable = true;
+    services.ntfy.enable = true;
 
     users.worker.name = "worker";
     users.backup.name = "homelab-backup";

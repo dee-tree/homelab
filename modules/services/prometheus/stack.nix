@@ -6,11 +6,11 @@
   pkgs,
   ...
 }: let
-  yaml = pkgs.format.yaml {};
-  prometheusConfig = yaml "prometheus.yml" (import ./config/prometheus.yml.nix {inherit hostConfig lib;});
+  yaml = pkgs.formats.yaml {};
+  prometheusConfig = yaml.generate "prometheus.yml" (import ./config/prometheus.yml.nix {inherit hostConfig lib;});
 
   ruleFiles = lib.attrNames (lib.filterAttrs (name: type: type == "regular") (builtins.readDir ./rules));
-  ruleGroups = map (name: import (./${name}) {inherit name;}) ruleFiles;
+  ruleGroups = map (name: import (./rules/${name}) {inherit name;}) ruleFiles;
   rulesFile = yaml.generate "rules.yml" {groups = ruleGroups;};
 in {
   main = {
@@ -30,10 +30,6 @@ in {
     extraConfig = {
       Container.User = "0";
       Container.HealthCmd = "wget -q --spider http://127.0.0.1:9090/-/ready";
-      Unit = {
-        # Requires = ["sops-nix.service"];
-        # After = ["sops-nix.service"];
-      };
     };
   };
 }

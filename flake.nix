@@ -77,6 +77,9 @@
               home-manager.users.homelab-backup.imports = [
                 sops-nix.homeManagerModules.sops
               ];
+              home-manager.users.monitoring.imports = [
+                sops-nix.homeManagerModules.sops
+              ];
             }
           ];
         };

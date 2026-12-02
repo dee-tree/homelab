@@ -1,9 +1,12 @@
 {
-  cfg,
-  scfg,
+  config,
   lib,
   pkgs,
+  ...
 }: let
+  cfg = config.homelab;
+  scfg = cfg.services.node-exporter;
+  internalIp = cfg.mesh.hosts.${cfg.hostname}.internalIp;
   systemdCollectors = [
     "traefik"
     "nginx"
@@ -22,8 +25,7 @@ in {
       # ExecStartPre = "+${pkgs.coreutils}/bin/install -d -m 0755 ${textfileDir}";
       ExecStart = lib.concatStringsSep " " [
         "${pkgs.prometheus-node-exporter}/bin/node_exporter"
-        # "--web.listen-address=${scfg.internalIp}:${toString scfg.port}"
-        "--web.listen-address=${toString scfg.port}"
+        "--web.listen-address=${internalIp}:${toString scfg.port}"
         "--collector.systemd"
         "--collector.systemd.unit-include='^(${lib.concatStringsSep "|" systemdCollectors})\\.service$'"
         # "--collector.textfile.directory=${textfileDir}"

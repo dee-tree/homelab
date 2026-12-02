@@ -2,6 +2,7 @@
   name, # service name
   home, # home-manager module
   system ? null, # system-manager module: { config, lib, scfg, user }: ...
+  systemImports ? [],
 }:
 
 { config, lib, pkgs, ... }:
@@ -15,6 +16,7 @@ let
   user = users.${scfg.runtimeUser};
 in
 {
+  imports = systemImports;
   config = lib.mkIf scfg.enable (lib.mkMerge [
     {
       assertions = [

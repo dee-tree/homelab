@@ -5,10 +5,6 @@
 }: let
   mkService = import ../../../lib/mk-service.nix;
 
-  system = {...}: {
-    imports = [./restore.nix];
-  };
-
   home = {
     hostConfig,
     lib,
@@ -18,7 +14,8 @@
   };
 
   service = mkService {
-    inherit name home system;
+    inherit name home;
+    systemImports = [ ./service.nix ];
   };
 in {
   imports = [service];

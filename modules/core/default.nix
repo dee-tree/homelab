@@ -47,6 +47,14 @@ in {
     "d /var/lib/crowdsec 0700 ${cfg.users.worker.name} ${cfg.users.worker.name} -"
     "d /var/lib/crowdsec/config 0700 ${cfg.users.worker.name} ${cfg.users.worker.name} -"
     "d /var/lib/crowdsec/data 0700 ${cfg.users.worker.name} ${cfg.users.worker.name} -"
+
+    "d /var/lib/monitoring                    0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
+    "d /var/lib/monitoring/data               0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
+    "d /var/lib/monitoring/data/prometheus    0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
+    "d /var/lib/monitoring/data/alertmanager  0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
+    "d /var/lib/monitoring/data/grafana       0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
+    "d /var/lib/monitoring/data/ntfy          0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
+    "d /var/lib/monitoring/data/node-exporter 0750 ${cfg.users.monitoring.name} ${cfg.users.monitoring.name} -"
   ];
 
   # allow access to exposing http/https ports
