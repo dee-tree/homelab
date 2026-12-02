@@ -26,6 +26,7 @@
     inherit name;
     containers = import ./stack.nix;
     homeExtra = home;
+    systemImports = [ ./firewall.nix ];
   };
 in {
   imports = [service];

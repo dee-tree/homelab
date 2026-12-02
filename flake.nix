@@ -55,6 +55,7 @@
             home-manager.nixosModules.home-manager
             self.systemModules.homelab
             ./hosts/${hostname}
+            ./shells/system.nix
             secrets.secretsModule.${hostname}
             ({
               config,

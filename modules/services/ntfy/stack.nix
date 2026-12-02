@@ -8,14 +8,13 @@
 }: let
   yaml = pkgs.formats.yaml {};
   ntfyConfig = yaml.generate "server.yml" (import ./config/server.yml.nix {inherit hostConfig scfg lib;});
-  internalIp = hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp;
 in {
   main = {
     volumes = [
       "${ntfyConfig}:/etc/ntfy/server.yml:ro"
       "${scfg.stateDir}:/var/lib/ntfy"
     ];
-    ports = ["${internalIp}:2586:2586"];
+    ports = ["2586:2586"]; # public exposure is avoided via ./firewall.nix rules
     network = ["monitoring.network"];
     labels = {
     };

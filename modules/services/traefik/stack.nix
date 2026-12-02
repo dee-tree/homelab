@@ -5,12 +5,15 @@
   pkgs,
   ...
 }: let
+  dynamicConfigDir = "/etc/traefik/dynamic/conf";
+  certsDir = "/etc/traefik/certs";
+  yaml = pkgs.formats.yaml {};
   crowdsecConf = pkgs.writeText "crowdsec.yaml" (import ./config/dynamic.crowdsec.yaml.nix {
     inherit lib;
     cfg = hostConfig;
   });
-  dynamicConfigDir = "/etc/traefik/dynamic/conf";
-  certsDir = "/etc/traefik/certs";
+  
+  ntfyConfig = yaml.generate "ntfy.yml" (import ./config/dynamic.ntfy.yml.nix {inherit hostConfig scfg lib;});
 in {
   main = {
     volumes = [
@@ -21,7 +24,7 @@ in {
       "/var/lib/traefik/acme/acme-staging.json:${certsDir}/acme-staging.json" # SSL certificates
 
       "/var/log/traefik:/var/log/traefik"
-    ];
+    ] ++ lib.optional hostConfig.services.ntfy.enable "${ntfyConfig}:/${dynamicConfigDir}/ntfy.yaml";
     network = [
       "revproxy.network"
     ];
@@ -117,6 +120,7 @@ in {
         "healthcheck"
         "--ping"
       ];
+      Container.AddHost = "monitoring:host-gateway";
       Unit = {
         Requires = ["podman.socket" "sops-nix.service"];
         After = ["podman.socket" "sops-nix.service"];

@@ -19,6 +19,7 @@ in
     services.prometheus.enable = true;
     services.node-exporter.enable = true;
     services.ntfy.enable = true;
+    services.alertmanager.enable = true;
 
     users.worker.name = "worker";
     users.backup.name = "homelab-backup";

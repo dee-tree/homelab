@@ -4,6 +4,7 @@
   network ? false, # create private network
   homeExtra ? null, # home-manager module
   system ? null, # system-manager module
+  systemImports ? []
 }: let
   mkService = import ./mk-service.nix;
 
@@ -58,4 +59,4 @@
   };
   # // lib.optionalAttrs (homeExtra != null) (homeExtra args);
 in
-  mkService {inherit name home system;}
+  mkService {inherit name home system systemImports;}

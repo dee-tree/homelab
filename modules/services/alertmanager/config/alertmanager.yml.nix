@@ -1,8 +1,12 @@
 {
-  cfg,
+  config,
+  hostConfig,
   lib,
   ...
-}: {
+}: let 
+  ntfyBase = "http://ntfy:2586";
+  ntfyTokenFile = "/secrets/ntfy-token";
+in {
   route = {
     receiver = "ntfy-default";
     group_by = ["alertname" "host"];
@@ -33,8 +37,9 @@
       name = "ntfy-default";
       webhook_configs = [
         {
-          url_file = "${secrets}/ntfy-default-url";
-          http_config.authorization.credentials_file = "${secrets}/ntfy-token";
+          url = "${ntfyBase}/homelab-alerts?template=alertmanager";
+          send_resolved = true;
+          http_config.authorization.credentials_file = ntfyTokenFile;
         }
       ];
     }
@@ -42,8 +47,9 @@
       name = "ntfy-critical";
       webhook_configs = [
         {
-          url_file = "${secrets}/ntfy-critical-url";
-          http_config.authorization.credentials_file = "${secrets}/ntfy-token";
+          url = "${ntfyBase}/homelab-critical?template=alertmanager&priority=5";
+          send_resolved = true;
+          http_config.authorization.credentials_file = ntfyTokenFile;
         }
       ];
     }

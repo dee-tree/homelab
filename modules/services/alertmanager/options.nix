@@ -4,7 +4,7 @@
 in {
   stateDir = mkOption {
     type = types.path;
-    default = "${home}/alertmanager/state";
+    default = "${home}/data/alertmanager/state";
     description = "Directory of persistent state data storage";
   };
 }
