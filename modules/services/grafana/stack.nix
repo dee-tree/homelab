@@ -43,7 +43,7 @@ in {
       GF_ALERTING_ENABLED = "false"; # Avoids duplications with alertmanager
     };
     extraConfig = {
-      Container.HealthCmd = "wget -q --spider http://127.0.0.1:3000/api/health || exit 1";
+      Container.HealthCmd = "curl -fsS http://127.0.0.1:3000/api/health";
       Unit = {
         Requires = ["sops-nix.service"];
         After = ["sops-nix.service"];
