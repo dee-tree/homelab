@@ -8,12 +8,12 @@
 }: let
   yaml = pkgs.formats.yaml {};
   alertManagerConfig = yaml.generate "alertmanager.yml" (import ./config/alertmanager.yml.nix {inherit config hostConfig lib;});
-  ntfyTokenFile = config.sops.secrets."ntfy/alertmanager_token";
+  ntfyTokenFile = hostConfig.services.ntfy.secrets.alertmanager_token.path;
 in {
   main = {
     volumes = [
       "${alertManagerConfig}:/etc/alertmanager/alertmanager.yml:ro"
-      "${ntfyTokenFile.path}:/secrets/ntfy-token:ro"
+      "${ntfyTokenFile}:/secrets/ntfy-token:ro"
       "${scfg.stateDir}:/alertmanager:U"
     ];
     network = ["monitoring.network"];

@@ -9,13 +9,9 @@
     scfg = hostConfig.services.obsidian-livesync;
   in {
     sops.templates."obsidian-livesync.env".content = ''
-      COUCHDB_USER=${config.sops.placeholder."obsidian-livesync/couchdb_user"}
-      COUCHDB_PASSWORD=${config.sops.placeholder."obsidian-livesync/couchdb_password"}
+      COUCHDB_USER=${scfg.secrets.couchdb_user.placeholder}
+      COUCHDB_PASSWORD=${scfg.secrets.couchdb_password.placeholder}
     '';
-    # error during activation on backup-restored directory
-    # home.activation.couchdbDirs = config.lib.dag.entryBefore ["writeBoundary"] ''
-    #   mkdir -p ${scfg.dataDir}/data
-    # '';
   };
 
   service = mkPodmanService {

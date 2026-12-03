@@ -1,9 +1,14 @@
-{lib, ...}: let
+{config, scfg, lib, service, ...}: let
   inherit (lib) mkOption types mkEnableOption;
+  secretsSpec = import ./../../options/secrets-spec.nix { 
+    inherit config lib service;
+    inherit (scfg) runtimeUser;
+  };
 in {
-
-  privateKeyFile = mkOption {
-    type = types.path;
-    description = "Path to file with wireguard private key for the host";
+  secrets = lib.mkOption {
+    type = types.attrsOf secretsSpec;
+    default = {
+      private_key = {};
+    };
   };
 }

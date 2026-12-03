@@ -2,7 +2,7 @@
 { config, lib, pkgs, ... }:
 
 let
-  apiKeyFile = config.homelab.services.crowdsec.firewallBouncer.apiKeyFile;
+  apiKeyFile = config.homelab.services.crowdsec.secrets.firewall_bouncer_api_key.path;
 
   runtimeDir = "crowdsec-firewall-bouncer";
   configFile = "/run/${runtimeDir}/config.yaml";
@@ -58,7 +58,6 @@ let
     PY
   '';
 in lib.mkIf (config.homelab.services.crowdsec.enable)
-# in lib.mkIf (false)
 {
   environment.systemPackages = [
     pkgs.crowdsec-firewall-bouncer

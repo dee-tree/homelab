@@ -56,7 +56,7 @@
             self.systemModules.homelab
             ./hosts/${hostname}
             ./shells/system.nix
-            secrets.secretsModule.${hostname}
+            { homelab.secrets.directory = secrets.privateModule.${hostname}.secretsDir; }
             ({
               config,
               pkgs,

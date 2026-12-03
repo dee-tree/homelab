@@ -4,6 +4,7 @@
     ./core
     ./backup
     ./workers
+    ./secrets
     ./services
   ];
 }

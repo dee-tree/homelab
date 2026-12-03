@@ -1,5 +1,9 @@
-{config, cfg, scfg, lib, ...}: let
+{config, cfg, scfg, lib, service, ...}: let
   inherit (lib) mkOption types;
+  secretsSpec = import ./../../options/secrets-spec.nix { 
+    inherit config lib service;
+    inherit (scfg) runtimeUser;
+  };
   home = config.users.users.${cfg.users.${scfg.runtimeUser}.name}.home;
 in {
   port = mkOption {
@@ -18,8 +22,14 @@ in {
     type = types.str;
     description = "Admin username";
   };
-  adminPasswordFile = mkOption {
-    type = types.path;
-    description = "File containing password to admin of grafana";
+  
+  secrets = lib.mkOption {
+    type = types.attrsOf secretsSpec;
+    default = {
+      admin_password = {
+        mode = "0444"; # grafana container with different UID should be able to read it
+      };
+    };
   };
+
 }

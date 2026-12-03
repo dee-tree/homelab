@@ -26,7 +26,7 @@ in ''
   ListenPort = 51820            # firewall: NOT open publicly, only reached via xray on loopback
   MTU        = 1280
 
-  PostUp   = wg set %i private-key ${scfg.privateKeyFile} # load PrivateKey on PostUp; this allows to avoid storing it in nix store unencrypted
+  PostUp   = wg set %i private-key ${scfg.secrets.privateKey.path} # load PrivateKey on PostUp; this allows to avoid storing it in nix store unencrypted
   PostUp   = iptables -I FORWARD 1 -i %i -o ${cfg.wan} -j ACCEPT
   PostUp   = iptables -I FORWARD 2 -i ${cfg.wan} -o %i -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
   # NATing ethernet access

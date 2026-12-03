@@ -1,5 +1,15 @@
-{lib, ...}: let
+{
+  config,
+  scfg,
+  lib,
+  service,
+  ...
+}: let
   inherit (lib) mkOption types mkEnableOption;
+  secretsSpec = import ./../../options/secrets-spec.nix {
+    inherit config lib service;
+    inherit (scfg) runtimeUser;
+  };
 
   vlessClientOption = types.submodule {
     options = {
@@ -48,4 +58,13 @@ in {
   };
 
   enableVlessInbound = mkEnableOption "Enable vless reality inbound";
+
+  secrets = lib.mkOption {
+    type = types.attrsOf secretsSpec;
+    default = {
+      vless_private_key = {
+        key = "vless/private_key";
+      };
+    };
+  };
 }

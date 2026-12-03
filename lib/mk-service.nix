@@ -21,7 +21,7 @@ in
     {
       assertions = [
         {
-          assertion = userOk;
+          assertion = userOk || scfg.runtimeUser == "root";
           message =
             "homelab.services.${name}.runtimeUser = \"${scfg.runtimeUser}\" "
             + "is not in homelab.users (known: ${knownUsers}).";

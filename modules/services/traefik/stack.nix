@@ -19,7 +19,7 @@ in {
   main = {
     volumes = ([
       "${crowdsecConf}:/${dynamicConfigDir}/crowdsec.yaml" # Routing/dynamic configuration
-      "${hostConfig.services.crowdsec.traefikBouncer.apiKeyFile}:/run/traefik/secrets/crowdsec-bouncer-key:ro" # crowdsec LAPI key
+      "${hostConfig.services.crowdsec.secrets.traefik_bouncer_api_key.path}:/run/traefik/secrets/crowdsec-bouncer-key:ro" # crowdsec LAPI key
       "%t/podman/podman.sock:/var/run/docker.sock"
       "/var/lib/traefik/acme/acme.json:${certsDir}/acme.json" # SSL certificates
       "/var/lib/traefik/acme/acme-staging.json:${certsDir}/acme-staging.json" # SSL certificates

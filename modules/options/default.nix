@@ -89,7 +89,7 @@ in {
       service:
         mkServiceOpts {
           options = import ../services/${service}/options.nix {
-            inherit config cfg lib;
+            inherit config cfg lib service;
             scfg = cfg.services.${service};
           };
         }
@@ -100,6 +100,10 @@ in {
     };
 
     mesh = import ./mesh.nix {
+      inherit lib;
+    };
+    
+    secrets = import ./secrets.nix {
       inherit lib;
     };
   };

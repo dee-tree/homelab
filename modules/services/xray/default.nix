@@ -11,7 +11,7 @@
     xrayConfig = import ./config/config.nix {
       inherit lib;
       cfg = hostConfig;
-      privateKey = config.sops.placeholder."xray/vless/private_key";
+      privateKey = scfg.secrets.vless_private_key.placeholder;
     };
   in {
     # TODO: consider exposing "xray-config.json".path from secrets

@@ -24,7 +24,7 @@ in {
       "${datasources}:/etc/grafana/provisioning/datasources/datasources.yaml:ro"
       "${dashboardProvider}:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro"
       "${dashboards}:/var/lib/grafana-dashboards:ro"
-      "${scfg.adminPasswordFile}:/run/secrets/admin_password:ro"
+      "${scfg.secrets.admin_password.path}:/run/secrets/admin_password:ro"
     ];
     ports = ["3000:3000"]; # public exposure is avoided via ./firewall.nix rules
     network = ["monitoring.network"];
