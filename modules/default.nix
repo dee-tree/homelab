@@ -3,8 +3,8 @@
     # ./options
     ./core
     ./backup
-    ./workers
-    ./secrets
-    ./services
+    # ./workers
+    # ./secrets
+    # ./services
   ];
 }

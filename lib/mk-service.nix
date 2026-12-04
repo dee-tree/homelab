@@ -18,16 +18,16 @@ in
 {
   imports = systemImports;
   config = lib.mkIf scfg.enable (lib.mkMerge [
-    {
-      assertions = [
-        {
-          assertion = userOk || scfg.runtimeUser == "root";
-          message =
-            "homelab.services.${name}.runtimeUser = \"${scfg.runtimeUser}\" "
-            + "is not in homelab.users (known: ${knownUsers}).";
-        }
-      ];
-    }
+    # {
+    #   assertions = [
+    #     {
+    #       assertion = userOk || scfg.runtimeUser == "root";
+    #       message =
+    #         "homelab.services.${name}.runtimeUser = \"${scfg.runtimeUser}\" "
+    #         + "is not in homelab.users (known: ${knownUsers}).";
+    #     }
+    #   ];
+    # }
 
     (lib.mkIf userOk {
       home-manager.users.${user.name}.imports = [ home ];

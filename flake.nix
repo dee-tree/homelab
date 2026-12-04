@@ -21,7 +21,8 @@
     secrets = {
       # Ensure ssh key is grant for github and repo is available.
       # Otherwise, override the input in CLI: `--override-input secrets <url>`
-      url = "git+ssh://git@github.com/dee-tree/homelab.secrets.git";
+      # url = "git+ssh://git@github.com/dee-tree/homelab.secrets.git";
+      url = "path:/home/dee/projects/homelab.secrets";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -52,7 +53,7 @@
     inherit (fleetLib) fleet;
 
     hostType = lib.types.submoduleWith {
-      modules = [import ./modules/options];
+      modules = [import ./config/static/schema];
       shorthandOnlyDefinesConfig = false;
     };
 

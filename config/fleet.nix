@@ -3,7 +3,7 @@
   private,
   hostnames,
 }: let
-  schema = [../modules/options];
+  schema = [./static/schema];
   hostType = lib.types.submoduleWith {
     modules = schema;
     shorthandOnlyDefinesConfig = false;

@@ -93,10 +93,10 @@ in {
     services = lib.genAttrs services (
       service:
         mkServiceOpts {
-          options = import ../services/${service}/options.nix {
-            inherit config cfg lib service;
-            scfg = cfg.services.${service};
-          };
+          # options = import ../services/${service}/options.nix {
+          #   inherit config cfg lib service;
+          #   scfg = cfg.services.${service};
+          # };
         }
     );
 

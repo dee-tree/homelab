@@ -1,10 +1,9 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: let
-  cfg = config.homelab;
+  # cfg = config.homelab;
   hostnames = builtins.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts)
   );
@@ -19,8 +18,9 @@
       services = lib.genAttrs services (
         service:
           import ./services/${service} {
-            inherit config cfg lib pkgs;
-            scfg = cfg.services.${service};
+            inherit config lib;
+            # inherit scfg;
+            # scfg = cfg.services.${service};
           }
       );
       mesh = import ./mesh.nix;
