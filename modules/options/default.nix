@@ -5,7 +5,7 @@
   lib,
   ...
 }: let
-  cfg = config.homelab;
+  cfg = config;
   inherit (lib) mkOption mkEnableOption types;
 
   # Restrict to characters that are safe inside nginx config and shell args.
@@ -46,13 +46,18 @@
     };
   };
 in {
-  options.homelab = {
+  options = {
     enable = mkEnableOption "Enable hosting on specified node";
 
     hostname = mkOption {
       type = hostnameType;
       default = "localhost";
       description = "Public hostname";
+    };
+
+    system = lib.mkOption {
+      type = types.str;
+      # default = "x86_64-linux";
     };
 
     timezone = mkOption {
@@ -102,7 +107,7 @@ in {
     mesh = import ./mesh.nix {
       inherit lib;
     };
-    
+
     secrets = import ./secrets.nix {
       inherit lib;
     };

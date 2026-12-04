@@ -1,4 +1,5 @@
 {scfg, pkgs, ...}: {
+  # TODO: fleet should not depend on pkgs!
   runtimeUser = "worker";
   image = "ghcr.io/kozea/radicale";
   label = import ./version.nix;
