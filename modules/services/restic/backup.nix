@@ -12,6 +12,12 @@
     && (scfg.backup.exporter.disableWithReason == null);
   exporters = lib.filterAttrs (_: isExporterEnabled) hostConfig.services;
   repos = lib.filterAttrs (_: rcfg: (rcfg.enable or false)) scfg.repositories;
+
+  mkLastBackupMetricScript = repo: import ./monitoring/backup-last-success-script.nix {
+    inherit lib pkgs repo exporters;
+    collectorDir = hostConfig.services.node-exporter.collectorDir;
+    inherit (hostConfig) hostname;
+  };
 in {
   assertions = [
     {
@@ -72,6 +78,7 @@ in {
     (repo: _:
       lib.nameValuePair "restic-backups-${repo}" {
         Service.WorkingDirectory = scfg.exportRoot;
+        Service.ExecStartPost = lib.getExe (mkLastBackupMetricScript repo);
       })
     repos;
 }

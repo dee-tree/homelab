@@ -21,5 +21,11 @@ in {
       repository = "/tmp/homelab/restic/dummy";
       passwordFile = "${(pkgs.writeText "restic-dummy-password" "12345")}";
     };
+
+    repositories.testy = {
+      enable = true;
+      repository = "/tmp/homelab/restic/testy";
+      passwordFile = "${(pkgs.writeText "restic-testy-password" "12345")}";
+    };
   };
 }

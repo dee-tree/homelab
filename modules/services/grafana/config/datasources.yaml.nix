@@ -10,5 +10,18 @@
       isDefault = true;
       editable = false;
     }
+    {
+      name = "Alertmanager";
+      uid = "alertmanager";
+      type = "alertmanager";
+      access = "proxy";
+      url = "http://alertmanager:9093";
+      jsonData = {
+        implementation = "prometheus";
+        handleGrafanaManagedAlerts = false;
+      };
+      # isDefault = true; # What's the difference?
+      editable = false;
+    }
   ];
 }

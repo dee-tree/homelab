@@ -5,6 +5,8 @@
 }: let
   internalIp = hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp;
 in
+  assert (hostConfig.services.node-exporter.enable or false) || throw "Node-exporter should be available for prometheus, otherwise consider rewriting scraping";
+  assert (hostConfig.services.alertmanager.enable or false) || throw "Node-exporter should be available for prometheus, otherwise consider rewriting scraping";
   [
     {
       job_name = "prometheus";

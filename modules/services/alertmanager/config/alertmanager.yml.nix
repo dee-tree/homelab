@@ -3,10 +3,11 @@
   hostConfig,
   lib,
   ...
-}: let 
+}: let
   ntfyBase = "http://ntfy:2586";
   ntfyTokenFile = "/secrets/ntfy-token";
-in {
+in
+{
   route = {
     receiver = "ntfy-default";
     group_by = ["alertname" "host"];

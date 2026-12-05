@@ -39,8 +39,9 @@ in {
       GF_AUTH_ANONYMOUS_ENABLED = "false";
       GF_ANALYTICS_REPORTING_ENABLED = "false";
       GF_ANALYTICS_CHECK_FOR_UPDATES = "false";
-      GF_UNIFIED_ALERTING_ENABLED = "false";
-      GF_ALERTING_ENABLED = "false"; # Avoids duplications with alertmanager
+      GF_UNIFIED_ALERTING_ENABLED = "true";
+      GF_UNIFIED_ALERTING_EXECUTE_ALERTS = "false"; # Avoids duplications with alertmanager
+      GF_ALERTING_ENABLED = "false";  # Disables legacy alerting
     };
     extraConfig = {
       Container.HealthCmd = "curl -fsS http://127.0.0.1:3000/api/health";

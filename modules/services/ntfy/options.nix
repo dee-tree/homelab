@@ -20,7 +20,9 @@ in {
     default = {
       admin_hash = {};
       alertmanager_hash = {};
-      alertmanager_token = {};
+      alertmanager_token = {
+        mode = "0444"; # make able to read within alertmanager container (with another uid)
+      };
       flamingo_hash = {};
     };
   };
