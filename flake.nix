@@ -39,11 +39,15 @@
     inherit (nixpkgs) lib;
 
     hostnames = builtins.attrNames (
-      lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts)
+      lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./config/hosts)
     );
     # all hosts enumeration
     # instances = lib.unique (hostnames ++ builtins.attrNames configModule);
     instances = hostnames;
+    fleet = import ./config {
+      inherit lib;
+      privateConfig = secrets.configModule;
+    };
 
     mkHost = hostname:
       if !(builtins.elem hostname hostnames)
@@ -54,22 +58,11 @@
             sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             self.systemModules.homelab
-            ./hosts/${hostname}
             ./shells/system.nix
-            { homelab.secrets.directory = secrets.privateModule.${hostname}.secretsDir; }
-            ({
-              config,
-              pkgs,
-              lib,
-              ...
-            }: let
-              configModule = lib.recursiveUpdate
-                (import ./config {inherit config lib pkgs;}) # low priority host-level defaults
-                secrets.configModule; # higher priority config
-              cfg = configModule.${hostname} or {};
-            in {
-              nixpkgs.hostPlatform = lib.mkIf (cfg ? system) cfg.system;
-              homelab = cfg;
+            fleet.hostModule
+            ({...}: {
+              nixpkgs.hostPlatform = fleet.fleet.${hostname}.system;
+              homelab = fleet.fleet.${hostname};
             })
             {
               home-manager.users.worker.imports = [
@@ -86,6 +79,7 @@
         };
   in
     rec {
+      inherit fleet;
       systemModules.homelab = ./modules;
       # For each host, declare system with system-manager
       systemConfigs = lib.genAttrs instances mkHost;

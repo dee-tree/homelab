@@ -1,4 +1,4 @@
-{name}: {config, scfg, ...}: let
+{name}: {config, pkgs, ...}: let
   mkService = import ../../../lib/mk-service.nix;
 
   service = mkService {
@@ -14,4 +14,12 @@
   };
 in {
   imports = [service];
+
+  config.homelab.services.restic = {
+    repositories.dummy = {
+      enable = true;
+      repository = "/tmp/homelab/restic/dummy";
+      passwordFile = "${(pkgs.writeText "restic-dummy-password" "12345")}";
+    };
+  };
 }

@@ -16,8 +16,8 @@
     stage = "${cfg.services.restic.restore.stagingRoot}/${name}";
     b = scfg.backup.exporter;
 
-    preCommand = scfg.backup.exporter.preCommand or "";
-    postCommand = scfg.backup.exporter.postCommand or "";
+    preCommand = lib.defaultTo "" (scfg.backup.exporter.preCommand or "");
+    postCommand = lib.defaultTo "" (scfg.backup.exporter.postCommand or "");
 
     hookPath = lib.makeBinPath (with pkgs; [coreutils systemd]);
 

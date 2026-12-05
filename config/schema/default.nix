@@ -1,26 +1,22 @@
-# Schema for homelab config.
-# The single option tree shared by the system and Home Manager layers.
+# Fleet schema for homelab config.
+# No host-dependent values (no `config.sops`, no `config.home-manager`)
+# `config` with other values from fleet should be OK though
 {
-  config,
+  # config,
   lib,
   ...
 }: let
-  cfg = config.homelab;
   inherit (lib) mkOption mkEnableOption types;
 
   # Restrict to characters that are safe inside nginx config and shell args.
   hostnameType = types.strMatching "[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?";
 
-  mkServiceOpts = serviceOptions:
-    mkOption {
-      default = {};
-      type = lib.types.submodule {
-        imports = [
-          ./service-common.nix
-          serviceOptions
-        ];
-      };
+  mkServiceOpts = service: mkOption {
+    default = {};
+    type = lib.types.submodule {
+      imports = [ ./services ] ++ (lib.optional (builtins.pathExists ./services/${service}) ./services/${service});
     };
+  };
 
   services = builtins.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../services)
@@ -46,13 +42,19 @@
     };
   };
 in {
-  options.homelab = {
+  options = {
     enable = mkEnableOption "Enable hosting on specified node";
 
     hostname = mkOption {
       type = hostnameType;
       default = "localhost";
       description = "Public hostname";
+    };
+
+    system = mkOption {
+      type = types.str;
+      default = "x86_64-linux";
+      description = "Host system";
     };
 
     timezone = mkOption {
@@ -85,15 +87,7 @@ in {
 
     verbose = mkEnableOption "Should verbose logging be enabled for the whole host";
 
-    services = lib.genAttrs services (
-      service:
-        mkServiceOpts {
-          options = import ../services/${service}/options.nix {
-            inherit config cfg lib service;
-            scfg = cfg.services.${service};
-          };
-        }
-    );
+    services = lib.genAttrs services mkServiceOpts;
 
     monitoring = import ./monitoring.nix {
       inherit lib;
@@ -102,7 +96,7 @@ in {
     mesh = import ./mesh.nix {
       inherit lib;
     };
-    
+
     secrets = import ./secrets.nix {
       inherit lib;
     };

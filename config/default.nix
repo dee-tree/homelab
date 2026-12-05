@@ -1,24 +1,35 @@
+# Fleet config for homelab.
+# No host-dependent values (no `config.sops`, no `config.home-manager`)
+# `config` with other values from fleet should be OK though
 {
-  config,
   lib,
-  pkgs,
-  ...
+  privateConfig,
 }: let
-  cfg = config.homelab;
-  hostnames = builtins.attrNames (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../hosts)
-  );
-  services = builtins.attrNames (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./services)
-  );
-  mkHostConfig = host: {
-    services = lib.genAttrs services (
-      service:
-        import ./services/${service} {
-          inherit config cfg lib pkgs;
-          scfg = cfg.services.${service};
-        }
-    );
-    mesh = import ./mesh.nix;
+  hostType = lib.types.submoduleWith {
+    modules = [./schema];
   };
-in (lib.genAttrs hostnames mkHostConfig)
+
+  fleetModules = [
+    {
+      # schema
+      options.homelab = lib.mkOption {
+        type = lib.types.attrsOf hostType;
+        default = {};
+      };
+    }
+    # static values (fleet itself)
+    (import ./homelab.nix {inherit privateConfig hostType;})
+  ];
+in {
+  inherit hostType;
+  fleet = (lib.evalModules {
+    modules = fleetModules;
+  }).config.homelab;
+
+  hostModule = {
+    options.homelab = lib.mkOption {
+      type = hostType;
+      default = {};
+    };
+  };
+}

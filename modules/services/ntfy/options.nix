@@ -3,14 +3,10 @@
   cfg,
   scfg,
   lib,
-  service,
+  secretsSpec,
   ...
 }: let
   inherit (lib) mkOption types;
-  secretsSpec = import ./../../options/secrets-spec.nix { 
-    inherit config lib service;
-    inherit (scfg) runtimeUser;
-  };
   home = config.users.users.${cfg.users.${scfg.runtimeUser}.name}.home;
 in {
   stateDir = mkOption {

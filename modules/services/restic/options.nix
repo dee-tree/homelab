@@ -38,12 +38,6 @@ let
   });
 in
 {
-  # `disableWithReason` serves as hardening for important things with reasonable cost.
-  disableWithReason = mkOption {
-    type = types.nullOr types.str;
-    default = null;
-    description = "Reason why restic should be disabled on this node";
-  };
   repositories = mkOption {
     default = { };
     type = types.attrsOf repo;

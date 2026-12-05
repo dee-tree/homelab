@@ -49,7 +49,7 @@ in {
     }) (lib.filterAttrs (_: scfg: (scfg.enable or false)) cfg.services)) # TODO: add persistentPaths to filter
     ++ (lib.mapAttrsToList (service: scfg: {
         assertion = scfg.backup.exporter.exportCommand != null || scfg.backup.exporter.sources != [];
-        message = "${service} service should set either `backup.exporter.exportCommand` or `backup.exporter.sourcePaths`";
+        message = "${service} service should set either `backup.exporter.exportCommand` or `backup.exporter.sources`";
       })
       enabledExporters)
     ++ [
