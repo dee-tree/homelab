@@ -75,6 +75,8 @@
                 sops-nix.homeManagerModules.sops
               ];
             }
+            # args
+            { _module.args.fleet = fleet.fleet; }
           ];
         };
   in
