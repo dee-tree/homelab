@@ -94,7 +94,7 @@
         systemConfigs;
     }
     // import ./shells {
-      inherit nixpkgs flake-utils;
+      inherit lib nixpkgs flake-utils;
     }
     // import ./lib {
       inherit (nixpkgs) lib;

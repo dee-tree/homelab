@@ -1,5 +1,6 @@
 {
   nixpkgs,
+  lib,
   flake-utils,
 }:
 flake-utils.lib.eachDefaultSystem (
@@ -9,7 +10,7 @@ flake-utils.lib.eachDefaultSystem (
     testNtfyLocal = import ./lib/test-ntfy-local.nix { inherit pkgs; };
     wg-genkey = import ./lib/wg-genkey.nix { inherit pkgs; };
     sops-init-identity = import ./lib/sops-init-identity.nix { inherit pkgs; };
-    sops-init-host = import ./lib/sops-init-host.nix { inherit pkgs; };
+    sops-init-host = import ./lib/sops-init-host.nix { inherit lib pkgs; };
 
   in {
     # Exposed as public non-standardized API for flake
