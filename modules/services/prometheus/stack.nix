@@ -13,7 +13,7 @@
   ruleGroups = map (name: import (./rules/${name}) {inherit name hostConfig lib;}) ruleFiles;
   rulesFile = yaml.generate "rules.yml" {groups = ruleGroups;};
 
-  # NOTE: checkRules has to be mounted instead of rulesFile to run checks on rules
+  # NOTE: checkedRules has to be mounted instead of rulesFile to run checks on rules
   checkedRules = pkgs.runCommand "rules-checked" {
       nativeBuildInputs = [ pkgs.prometheus.cli ];  # provides promtool
     } ''
