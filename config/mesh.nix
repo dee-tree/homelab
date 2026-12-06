@@ -15,9 +15,13 @@
       vlessPubKey = "...";
     };
     hawk = {
-      internalIp = "10.100.1.2";
-      wgPubKey = "oYcM8wjdsuVty8T/q7L04I7yWAovPJsLc6qLOziDOjs="; # TODO: replace with real value after secrets
+      internalIp = "10.100.2.1";
+      wgPubKey = "7LsSp4YQb6dmWBUkU99wlU5z3lITLZdJZQzhMvG10DY=";
       vlessPubKey = "...";
+    };
+    flamingo = {
+      internalIp = "10.100.2.2";
+      wgPubKey = "u/I0MsopjjmMzijjWJTFvHMz25TThg5N2FOKKA7u7zU=";
     };
     #  TODO: add nodes
   };

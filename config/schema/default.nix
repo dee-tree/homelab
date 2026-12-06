@@ -2,7 +2,7 @@
 # No host-dependent values (no `config.sops`, no `config.home-manager`)
 # `config` with other values from fleet should be OK though
 {
-  # config,
+  config,
   lib,
   ...
 }: let
@@ -99,6 +99,10 @@ in {
 
     secrets = import ./secrets.nix {
       inherit lib;
+    };
+
+    derived = import ./derived.nix {
+      inherit config lib;
     };
   };
 }

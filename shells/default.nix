@@ -7,38 +7,14 @@ flake-utils.lib.eachDefaultSystem (
     pkgs = nixpkgs.legacyPackages.${system};
     doas = import ./lib/doas.nix { inherit pkgs; };
     testNtfyLocal = import ./lib/test-ntfy-local.nix { inherit pkgs; };
+    wg-genkey = import ./lib/wg-genkey.nix { inherit pkgs; };
+    sops-init-identity = import ./lib/sops-init-identity.nix { inherit pkgs; };
+    sops-init-host = import ./lib/sops-init-host.nix { inherit pkgs; };
 
-    initSecretIdentity = pkgs.writeShellApplication {
-      name = "init-secret-identity";
-      runtimeInputs = with pkgs; [
-        age
-        coreutils
-      ];
-      text = ''
-        umask 077
-
-        key_file="''${SOPS_AGE_KEY_FILE:-''${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt}"
-        key_dir="$(dirname "$key_file")"
-
-        mkdir -p "$key_dir"
-        chmod 700 "$key_dir"
-
-        if [ -e "$key_file" ] || [ -L "$key_file" ]; then
-        printf 'Keeping existing identity: %s\n' "$key_file"
-        else
-        age-keygen -o "$key_file"
-        printf 'Created identity: %s\n' "$key_file"
-        printf 'Back up this private identity securely.\n'
-        fi
-
-        printf '\nPublic recipient:\n'
-        age-keygen -y "$key_file"
-      '';
-    };
   in {
     # Exposed as public non-standardized API for flake
     homelab = {
-      inherit doas testNtfyLocal initSecretIdentity;
+      inherit doas testNtfyLocal sops-init-identity wg-genkey;
     };
 
     # Exposed as flake dev-shell
@@ -49,7 +25,9 @@ flake-utils.lib.eachDefaultSystem (
         jq
         doas
         testNtfyLocal
-        initSecretIdentity
+        sops-init-identity
+        sops-init-host
+        wg-genkey
       ];
       shellHook = ''
         export SOPS_AGE_KEY_FILE="''${SOPS_AGE_KEY_FILE:-''${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt}"
@@ -64,9 +42,13 @@ flake-utils.lib.eachDefaultSystem (
 
     # Exposed as flake-app
     apps = {
-      sops-init = {
+      sops-init-identity = {
         type = "app";
-        program = "${initSecretIdentity}/bin/init-secret-identity";
+        program = "${sops-init-identity}/bin/sops-init-identity";
+      };
+      sops-init-host = {
+        type = "app";
+        program = "${sops-init-identity}/bin/sops-init-host";
       };
       doas = {
         type = "app";
@@ -75,6 +57,10 @@ flake-utils.lib.eachDefaultSystem (
       test-ntfy-local = {
         type = "app";
         program = "${testNtfyLocal}/bin/test-ntfy-local";
+      };
+      wg-genkey = {
+        type = "app";
+        program = "${wg-genkey}/bin/wg-genkey";
       };
     };
   }

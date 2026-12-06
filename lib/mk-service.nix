@@ -5,7 +5,7 @@
   systemImports ? [],
 }:
 
-{ config, lib, pkgs, ... }:
+{ config, fleet, derived, lib, pkgs, ... }:
 
 let
   cfg = config.homelab;
@@ -33,8 +33,8 @@ in
       home-manager.users.${user.name}.imports = [ home ];
     })
 
-    (if system != null then lib.mkIf userOk (system {
-      inherit config cfg lib scfg user pkgs;
+    (if system != null then lib.mkIf (userOk || scfg.runtimeUser == "root") (system {
+      inherit config cfg fleet derived lib scfg user pkgs;
     }) else {})
   ]);
 }

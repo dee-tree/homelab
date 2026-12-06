@@ -77,6 +77,7 @@
             }
             # args
             { _module.args.fleet = fleet.fleet; }
+            { _module.args.derived = fleet.fleet.${hostname}.derived; }
           ];
         };
   in

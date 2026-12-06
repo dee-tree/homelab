@@ -37,6 +37,14 @@
         default = [];
         description = "Extra options passed to restic binary";
       };
+      maintanance = {
+        maintainer = mkEnableOption "Is this host a maintainer of the repo";
+        schedule = mkOption {
+          type = types.nullOr types.str;
+          default = "*-*-* 15:00:00";
+          description = "systemd OnCalendar value; 'null' means no checks";
+        };
+      };
     };
   });
 

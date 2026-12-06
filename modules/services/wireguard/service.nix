@@ -1,18 +1,19 @@
 {
   cfg,
   scfg,
+  derived,
   lib,
   pkgs,
   ...
 }: let
-  isHub = cfg.mesh.hub == cfg.hostname;
+  isHub = builtins.trace (builtins.attrNames derived) derived.mesh.isHub;
   confFile = if isHub then ./config/hub.conf.nix else ./config/spoke.conf.nix;
   wgConfig = pkgs.writeTextDir "wg0.conf" (import confFile {
     inherit cfg scfg lib;
   });
 in
   # TODO: cannot refer to cfg here due to import in outside.
-  # assert cfg.mesh.enable || throw "Mesh configuration should be enabled if wireguard is enabled"; 
+  # assert cfg.mesh.enable || throw "Mesh configuration should be enabled if wireguard is enabled";
   {
     environment.etc."sysctl.d/90-mesh.conf".text = ''
       net.ipv4.ip_forward = ${
