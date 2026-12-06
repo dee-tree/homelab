@@ -27,7 +27,7 @@
     if [ "$(id -un)" = ${lib.escapeShellArg id.user} ]; then
       ${lib.getExe initIdentity} ${lib.escapeShellArg id.keyFile}
     else
-      doas -u ${id.user} ${lib.getExe initIdentity} ${lib.escapeShellArg id.keyFile}
+      doas ${id.user} ${lib.getExe initIdentity} ${lib.escapeShellArg id.keyFile}
     fi
   '';
 
