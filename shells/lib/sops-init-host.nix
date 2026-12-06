@@ -41,7 +41,7 @@
     };
   initHostIdentities = pkgs.writeShellApplication {
     name = "init-secret-host-identities";
-    runtimeInputs = [pkgs.doas];
+    runtimeInputs = [doas];
     text = lib.concatStringsSep "\n" (lib.mapAttrsToList (name: id: ''
         printf '\n== %s ==\n' ${lib.escapeShellArg name}
         ${runAs id}
