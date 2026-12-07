@@ -6,7 +6,7 @@
   pkgs,
   ...
 }: let
-  isHub = builtins.trace (builtins.attrNames derived) derived.mesh.isHub;
+  isHub = derived.mesh.isHub;
   confFile = if isHub then ./config/hub.conf.nix else ./config/spoke.conf.nix;
   wgConfig = pkgs.writeTextDir "wg0.conf" (import confFile {
     inherit cfg scfg lib;

@@ -11,13 +11,18 @@
     };
     deeberry = {
       internalIp = "10.100.1.1";
-      wgPubKey = "NDsqH6MBiuWYuJ5zXu3PwABoMHUiJSoDP7HVogDnuEc="; # TODO: replace with real value after secrets
-      vlessPubKey = "...";
+      wgPubKey = ""; # TODO: replace with real value after secrets
+      vlessPubKey = "..."; # TODO: deeberry pubKey
+    };
+    deedaddy = {
+      internalIp = "10.100.1.2";
+      wgPubKey = ""; # TODO: deedaddy pubKey
+      vlessPubKey = "...??"; # TODO: deedaddy vless pubKey
     };
     hawk = {
       internalIp = "10.100.2.1";
       wgPubKey = "7LsSp4YQb6dmWBUkU99wlU5z3lITLZdJZQzhMvG10DY=";
-      vlessPubKey = "...";
+      # vlessPubKey = "..."; # Not a spoke
     };
     flamingo = {
       internalIp = "10.100.2.2";

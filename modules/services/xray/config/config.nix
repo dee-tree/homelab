@@ -1,14 +1,23 @@
 {
   lib,
   cfg,
+  fleet,
   privateKey
 }: let
   scfg = cfg.services.xray;
   verbose = cfg.verbose || scfg.verbose;
+  wgClients = lib.attrNames (lib.filterAttrs (hostname: _: builtins.hasAttr hostname fleet && hostname != cfg.hostname) cfg.mesh.hosts);
   mkClient = client: {
     email = client.username;
     flow = "xtls-rprx-vision";
     id = client.id;
+  };
+
+  # Route wg mesh clients to local wireguard destination
+  mkWgRouting = clients: {
+    user = clients;
+    network = "udp";
+    outboundTag = "to-wg";
   };
 
   realityInbound = {
@@ -65,7 +74,6 @@
           action = "allow";
           network = "udp";
           port = "51820";
-          ip = ["169.254.1.2/32"]; # TODO: podman address - isolate?
         }
       ];
     };
@@ -77,13 +85,9 @@
   };
 
   routing = [
+    (mkWgRouting (builtins.trace ("Mesh clients routing via xray: ${toString wgClients}") wgClients))
     {
-      user = [ "<nonono>" ];
-      network = "udp";
-      outboundTag = "to-wg";
-    }
-    {
-      user = [ "<nonono>" ];
+      user = map (client: client.username) scfg.vlessClients;
       outboundTag = "direct";
     }
   ];

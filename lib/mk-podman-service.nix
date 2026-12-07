@@ -11,13 +11,14 @@
   home = {
     config,
     hostConfig,
+    fleet,
     lib,
     pkgs,
     ...
   }: let
     scfg = hostConfig.services.${name};
     user = hostConfig.users.${scfg.runtimeUser};
-    args = {inherit config hostConfig scfg user lib pkgs;};
+    args = {inherit config hostConfig fleet scfg user lib pkgs;};
     cname = suffix:
       if suffix == "main"
       then name
@@ -47,6 +48,9 @@
               HealthRetries = 3;
               HealthOnFailure = "kill";
             };
+          };
+          environment = {
+            TZ = hostConfig.timezone;
           };
           user = lib.mkIf (scfg.dataOwner.mode == "container") "${toString scfg.dataOwner.uid}:${toString scfg.dataOwner.gid}";
           image = lib.mkIf (suffix == "main") "${scfg.image}:${scfg.label}";
