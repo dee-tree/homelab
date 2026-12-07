@@ -11,12 +11,12 @@
     };
     deeberry = {
       internalIp = "10.100.1.1";
-      wgPubKey = ""; # TODO: replace with real value after secrets
+      wgPubKey = "19MZyeVm5Kvm1I2BZzxAlaIr9ly4YvlwgTXnV898iHg="; # TODO: replace with real value after secrets
       vlessPubKey = "..."; # TODO: deeberry pubKey
     };
     deedaddy = {
       internalIp = "10.100.1.2";
-      wgPubKey = ""; # TODO: deedaddy pubKey
+      wgPubKey = "19MZyeVm5Kvm1I2BZzxAlaIr9ly4YvlwgTXnV898iHg="; # TODO: deedaddy pubKey
       vlessPubKey = "...??"; # TODO: deedaddy vless pubKey
     };
     hawk = {
