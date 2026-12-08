@@ -7,7 +7,7 @@
     deelime = {
       internalIp = "10.100.0.1";
       wgPubKey = "TO5MxVwN802lXtqbdZHaA6YbZnbJJsE6O6bWtK6IbEo=";
-      vlessPubKey = "...??"; # TODO: add with sops
+      vlessPubKey = "M9L_jCL8erY8fBM0TEFP4dCWbo-efAv5X81kAIZrsEA";
     };
     deeberry = {
       internalIp = "10.100.1.1";
@@ -16,8 +16,8 @@
     };
     deedaddy = {
       internalIp = "10.100.1.2";
-      wgPubKey = "19MZyeVm5Kvm1I2BZzxAlaIr9ly4YvlwgTXnV898iHg="; # TODO: deedaddy pubKey
-      vlessPubKey = "...??"; # TODO: deedaddy vless pubKey
+      wgPubKey = "9XgmX6q1YmXeWyaM9BGZHslyvj5XM5JJq1oucgBj3Hk=";
+      vlessPubKey = "SwoAOoazrpFjSRG2ilydLBJzdH_yHUWyzGz7jaZdN2A";
     };
     hawk = {
       internalIp = "10.100.2.1";

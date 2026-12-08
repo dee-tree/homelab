@@ -15,7 +15,7 @@
     "wg-quick.*"
     "sshd"
   ];
-in {
+in lib.mkIf scfg.enable {
   systemd.services.node-exporter = {
     description = "Prometheus Node Exporter of ${cfg.hostname} host";
     wantedBy = ["system-manager.target"];

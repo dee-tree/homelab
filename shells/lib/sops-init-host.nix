@@ -23,6 +23,19 @@
     };
   };
 
+  # TODO: update runAs with:
+  # target=${lib.escapeShellArg id.user}
+  # me=$(id -un)
+
+  # if [ "$me" = "$target" ]; then
+  #   ${lib.getExe initIdentity} ${lib.escapeShellArg id.keyFile}
+  # elif [ "$(id -u)" -eq 0 ]; then
+  #   runuser -u "$target" -- ${lib.getExe initIdentity} ${lib.escapeShellArg id.keyFile}
+  # else
+  #   echo "run as root or as $target (current: $me)" >&2
+  #   exit 1
+  # fi
+  #
   runAs = id: ''
     if [ "$(id -un)" = ${lib.escapeShellArg id.user} ]; then
       ${lib.getExe initIdentity} ${lib.escapeShellArg id.keyFile}
@@ -31,17 +44,9 @@
     fi
   '';
 
-  mkInitApp = name: id:
-    pkgs.writeShellApplication {
-      name = "init-secret-identity-${name}";
-      runtimeInputs = [doas];
-      text = ''
-        ${runAs id}
-      '';
-    };
   initHostIdentities = pkgs.writeShellApplication {
-    name = "init-secret-host-identities";
-    runtimeInputs = [doas];
+    name = "sops-init-host";
+    runtimeInputs = [doas initIdentity];
     text = lib.concatStringsSep "\n" (lib.mapAttrsToList (name: id: ''
         printf '\n== %s ==\n' ${lib.escapeShellArg name}
         ${runAs id}

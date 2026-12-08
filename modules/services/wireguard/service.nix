@@ -14,7 +14,7 @@
 in
   # TODO: cannot refer to cfg here due to import in outside.
   # assert cfg.mesh.enable || throw "Mesh configuration should be enabled if wireguard is enabled";
-  {
+  lib.mkIf scfg.enable {
     environment.etc."sysctl.d/90-mesh.conf".text = ''
       net.ipv4.ip_forward = ${
         if isHub

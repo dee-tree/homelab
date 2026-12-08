@@ -12,6 +12,10 @@
       run ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg scfg.dataDir}
       run ${pkgs.coreutils}/bin/chmod 0700 ${lib.escapeShellArg scfg.dataDir}
     '';
+
+    systemd.user.tmpfiles.rules = [
+      "d ${scfg.dataDir} 0700 - - - -"
+    ];
   };
 
   service = mkPodmanService {

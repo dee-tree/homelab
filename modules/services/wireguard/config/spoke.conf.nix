@@ -26,12 +26,13 @@
     # ${hostname}
     [Peer]
     PublicKey = ${mcfg.wgPubKey}
-    AllowedIPs = ${mcfg.internalIp}/${sub}
+    AllowedIPs = ${mcfg.internalIp}/32
     # PersistentKeepalive = 25
   '';
 
   peerHosts = lib.filterAttrs (hostname: _: hostname != cfg.mesh.hub && hostname != cfg.hostname) cfg.mesh.hosts;
   peers = lib.mapAttrsToList mkPeer peerHosts;
+  wgrule = "-p udp --dport 51820 -m comment --comment wireguard -j ACCEPT";
 in
   assert cfg.services.xray.enable; # For mesh spoke peer, xray should be set on the host for transpor
 
@@ -40,10 +41,22 @@ in
       [Interface]
       Address = ${internalIp}/${sub} # IP in mesh
       MTU = 1280
-      PrivateKey = YOKk0HILR9H2fhE5WSKMKhu1epjz4vMyC18BqAXuxWg= # TODO: only for educational purposes; do not use in production
+
+      # Open wireguard port to public interface
+      # PostUp  = iptables -C INPUT ${wgrule} || iptables -I INPUT 1 ${wgrule}
+      PostUp   = wg set %i private-key ${scfg.secrets.private_key.path} # load PrivateKey on PostUp; this allows to avoid storing it in nix store unencrypted
+      PostUp   = iptables -I FORWARD 1 -i %i -o ${cfg.wan} -j ACCEPT
+      PostUp   = iptables -I FORWARD 2 -i ${cfg.wan} -o %i -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+      # NATing ethernet access
+      PostUp   = iptables -t nat -A POSTROUTING -s ${subnet} -o ${cfg.wan} -j MASQUERADE
+      PostDown = iptables -D FORWARD -i %i -o ${cfg.wan} -j ACCEPT
+      PostDown = iptables -D FORWARD -i ${cfg.wan} -o %i -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+      PostDown = iptables -t nat -D POSTROUTING -s ${subnet} -o ${cfg.wan} -j MASQUERADE
+      # PostDown = iptables -D INPUT ${wgrule} || true
 
       ${lib.concatStringsSep "\n\n" peers}
 
       ${lib.concatStringsSep "\n\n" hubs}
+
 
     ''

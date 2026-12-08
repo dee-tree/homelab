@@ -49,7 +49,7 @@ flake-utils.lib.eachDefaultSystem (
       };
       sops-init-host = {
         type = "app";
-        program = "${sops-init-identity}/bin/sops-init-host";
+        program = "${sops-init-host}/bin/sops-init-host";
       };
       doas = {
         type = "app";

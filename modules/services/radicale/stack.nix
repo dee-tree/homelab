@@ -14,7 +14,7 @@ in {
     user = "0:0";
     volumes = [
       "${radicaleConfig}:/etc/radicale/config:ro"
-      "${scfg.usersFile}:/etc/radicale/users:ro"
+      "${scfg.secrets.users.path}:/etc/radicale/users:ro"
       "${scfg.dataDir}:/var/lib/radicale"
       "/var/log/radicale:/var/log/radicale"
     ];

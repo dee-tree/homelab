@@ -4,8 +4,9 @@
   backup.exporter.disableWithReason = "Backup tool itself";
 
   repositories.dummy = {
-    enable = true;
+    enable = false;
     repository = "/tmp/homelab/restic/dummy";
     passwordFile = "${(builtins.toFile "restic-dummy-password" "12345")}";
   };
+
 }

@@ -19,6 +19,9 @@
       mode = "0400";
       content = builtins.toJSON xrayConfig;
     };
+    systemd.user.tmpfiles.rules = [
+      "d /var/log/xray 0770 - - - -"
+    ];
   };
 
   service = mkPodmanService {
