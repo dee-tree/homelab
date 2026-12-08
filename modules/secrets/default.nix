@@ -16,15 +16,17 @@
       })
     scfg.secrets;
   merged = items: lib.mkMerge (lib.mapAttrsToList toSops items);
+
+  username = user: cfg.users.${user}.name;
   
   rootServices = lib.filterAttrs (_: scfg: isRoot scfg.runtimeUser) services;
   userServices = lib.filterAttrs (_: scfg: !isRoot scfg.runtimeUser) services;
-  users = lib.unique (lib.mapAttrsToList (_: scfg: scfg.runtimeUser) userServices);
+  users = lib.unique (lib.mapAttrsToList (_: scfg: username scfg.runtimeUser) userServices);
 in {
   config = {
     sops.secrets = merged rootServices;
     home-manager.users = lib.genAttrs users (user: {
-      sops.secrets = merged (lib.filterAttrs (_: scfg: scfg.runtimeUser == user) userServices);
+      sops.secrets = merged (lib.filterAttrs (_: scfg: (username scfg.runtimeUser) == user) userServices);
     });
     assertions =
       lib.mapAttrsToList (service: _: {

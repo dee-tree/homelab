@@ -90,8 +90,4 @@ in {
         }
     )
     enabledExporters;
-
-  systemd.tmpfiles.rules = [
-    "d /tmp/homelab/restic/dummy 0700 ${cfg.users.backup.name} ${cfg.users.backup.name} - -"
-  ];
 }
