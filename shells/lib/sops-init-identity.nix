@@ -1,4 +1,4 @@
-{pkgs}:
+{pkgs,...}:
 pkgs.writeShellApplication {
   name = "sops-init-identity";
   runtimeInputs = with pkgs; [

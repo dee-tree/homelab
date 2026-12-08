@@ -1,4 +1,4 @@
-{pkgs}:
+{pkgs,...}:
 pkgs.writeShellApplication rec {
   name = "doas"; # "Do as"
   runtimeInputs = [pkgs.systemd];

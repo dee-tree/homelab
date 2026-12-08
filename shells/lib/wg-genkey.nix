@@ -1,4 +1,4 @@
-{pkgs}: let
+{pkgs,...}: let
 in
   pkgs.writeShellApplication {
     name = "wg-genkey";

@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  ...
 }: let
   doas = import ./doas.nix {inherit pkgs;};
   initIdentity = import ./sops-init-identity.nix {inherit pkgs;};

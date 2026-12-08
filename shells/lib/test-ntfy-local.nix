@@ -1,4 +1,4 @@
-{pkgs}: let
+{pkgs,...}: let
   doas = import ./doas.nix {inherit pkgs;};
 in
   pkgs.writeShellApplication {
