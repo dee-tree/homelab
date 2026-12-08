@@ -7,6 +7,8 @@
 }: let
   scfg = cfg.services.xray;
   verbose = cfg.verbose || scfg.verbose;
+  isHub = derived.mesh.isHub;
+  
   wgClients = lib.attrNames (lib.filterAttrs (hostname: _: builtins.hasAttr hostname fleet && hostname != cfg.hostname) cfg.mesh.hosts);
   mkClient = client: {
     email = client.username;
@@ -18,7 +20,7 @@
   mkWgRouting = clients: {
     user = clients;
     network = "udp";
-    outboundTag = "to-wg";
+    outboundTag = wgLocalOutbound.tag;
   };
 
   realityInbound = {
@@ -64,6 +66,44 @@
       };
     };
   };
+  
+  wgLocalInbound = {
+    tag = "wg-in";
+    listen = "127.0.0.1";
+    port = 51821;
+    protocol = "tunnel";
+    settings = {
+      rewriteAddress = "host.containers.internal";
+      rewritePort = 51820;
+      allowedNetwork = "udp";
+    };
+  };
+
+  hubOutbound = {
+    tag = "to-hub";
+    protocol = "vless";
+    settings = {
+      vnext = [{
+        address = "TODO: hub host";
+        port = "443";
+        users = [{
+          id = "TODO: uuid";
+          encryption = "none";
+          flow = "xtls-rprx-vision";
+        }];
+      }];
+    };
+    streamSettings = {
+      network = "tcp";
+      security = "reality";
+      realitySettings = {
+        serverName = "TODO: eval hub SNI";
+        fingerprint = "firefox";
+        publicKey = "TODO: hub public key";
+        shortId = "TODO: short ID";
+      };
+    };
+  };
 
   wgLocalOutbound = {
     tag = "to-wg";
@@ -87,22 +127,29 @@
 
   routing = [
     (mkWgRouting (builtins.trace ("Mesh clients routing via xray: ${toString wgClients}") wgClients))
+  ] ++ 
+    lib.optional (!isHub) {
+      inboundTag = wgLocalInbound.tag;
+      outboundTag = hubOutbound.tag;
+    }
+    ++ [
     {
       user = map (client: client.username) scfg.vlessClients;
-      outboundTag = "direct";
+      outboundTag = freedomOutbound.tag;
     }
   ];
 
   inbounds =
     []
-    ++ lib.optional scfg.enableVlessInbound realityInbound;
+    ++ (lib.optional scfg.enableVlessInbound realityInbound)
+    ++ (lib.optional (!isHub) wgLocalInbound);
 
   outbounds = [
     {
       tag = "blocked";
       protocol = "blackhole";
     }
-  ] ++ [freedomOutbound wgLocalOutbound];
+  ] ++ [freedomOutbound] ++ (lib.optional isHub wgLocalOutbound) ++ (lib.optional (!isHub) hubOutbound);
 in
   assert inbounds != []; # At least 1 inbound should present
 
