@@ -6,9 +6,12 @@
   privateKey
 }: let
   scfg = cfg.services.xray;
-  verbose = cfg.verbose || scfg.verbose;
+  verbose = cfg.verbose || scfg.verbose || true;
   isHub = derived.mesh.isHub;
-  
+  hubSni = fleet.${cfg.mesh.hub}.derived.services.xray.maskingSni;
+  hubPubKey = fleet.${cfg.mesh.hub}.services.xray.publicKey;
+  hubAddress = fleet.${cfg.mesh.hub}.domain;
+
   wgClients = lib.attrNames (lib.filterAttrs (hostname: _: builtins.hasAttr hostname fleet && hostname != cfg.hostname) cfg.mesh.hosts);
   mkClient = client: {
     email = client.username;
@@ -66,10 +69,10 @@
       };
     };
   };
-  
+
   wgLocalInbound = {
     tag = "wg-in";
-    listen = "127.0.0.1";
+    listen = "0.0.0.0";
     port = 51821;
     protocol = "tunnel";
     settings = {
@@ -84,10 +87,10 @@
     protocol = "vless";
     settings = {
       vnext = [{
-        address = "TODO: hub host";
-        port = "443";
+        address = hubAddress;
+        port = 443;
         users = [{
-          id = "TODO: uuid";
+          id = "TODO: template";
           encryption = "none";
           flow = "xtls-rprx-vision";
         }];
@@ -97,10 +100,10 @@
       network = "tcp";
       security = "reality";
       realitySettings = {
-        serverName = "TODO: eval hub SNI";
+        serverName = hubSni;
         fingerprint = "firefox";
-        publicKey = "TODO: hub public key";
-        shortId = "TODO: short ID";
+        publicKey = hubPubKey;
+        shortId = "TODO: template";
       };
     };
   };
@@ -125,14 +128,12 @@
     protocol = "freedom";
   };
 
-  routing = [
+  routing = lib.optional (!isHub) { # should be before mkWgRouting
+    inboundTag = wgLocalInbound.tag;
+    outboundTag = hubOutbound.tag;
+  } ++ [
     (mkWgRouting (builtins.trace ("Mesh clients routing via xray: ${toString wgClients}") wgClients))
-  ] ++ 
-    lib.optional (!isHub) {
-      inboundTag = wgLocalInbound.tag;
-      outboundTag = hubOutbound.tag;
-    }
-    ++ [
+  ] ++ [
     {
       user = map (client: client.username) scfg.vlessClients;
       outboundTag = freedomOutbound.tag;

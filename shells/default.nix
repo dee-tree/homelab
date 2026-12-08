@@ -1,17 +1,19 @@
 {
+  fleet,
   nixpkgs,
   lib,
   flake-utils,
+  ...
 }:
 flake-utils.lib.eachDefaultSystem (
   system: let
     pkgs = nixpkgs.legacyPackages.${system};
-    
+
     utilFiles = builtins.attrNames (
       lib.filterAttrs (_: type: type == "regular") (builtins.readDir ./lib)
     );
-    
-    utils = map (util: import ./lib/${util} { inherit lib pkgs; }) utilFiles;
+
+    utils = map (util: import ./lib/${util} { inherit fleet lib pkgs; }) utilFiles;
   in {
     # Exposed as public non-standardized API for flake
     homelab = (builtins.listToAttrs (
@@ -39,7 +41,7 @@ flake-utils.lib.eachDefaultSystem (
     };
 
     # Exposed as flake-app
-    apps = builtins.listToAttrs (map (util: 
+    apps = builtins.listToAttrs (map (util:
       lib.nameValuePair util.name {
         type = "app";
         program = lib.getExe util;
