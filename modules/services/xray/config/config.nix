@@ -2,6 +2,7 @@
   lib,
   cfg,
   fleet,
+  derived,
   privateKey
 }: let
   scfg = cfg.services.xray;
@@ -49,7 +50,7 @@
         maxTimeDiff = 86400000; # accept only connections with client time in range of 1 day precision (to avoid time difference attack)
         serverNames = [
           # TLS Certificate SAN names
-          scfg.maskingSni
+          derived.services.xray.maskingSni
         ];
         shortIds =
           map

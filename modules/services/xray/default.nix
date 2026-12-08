@@ -4,13 +4,14 @@
   home = {
     config,
     hostConfig,
+    derived,
     fleet,
     lib,
     ...
   }: let
     scfg = hostConfig.services.xray;
     xrayConfig = import ./config/config.nix {
-      inherit lib fleet;
+      inherit lib fleet derived;
       cfg = hostConfig;
       privateKey = scfg.secrets.vless_private_key.placeholder;
     };

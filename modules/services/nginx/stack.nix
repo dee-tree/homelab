@@ -1,12 +1,13 @@
 {
   hostConfig,
   scfg,
+  derived,
   lib,
   pkgs,
   ...
 }: let
   nginxConf = pkgs.writeText "nginx.conf" (import ./config/nginx.conf.nix {
-    inherit lib;
+    inherit derived lib;
     cfg = hostConfig;
   });
 in {

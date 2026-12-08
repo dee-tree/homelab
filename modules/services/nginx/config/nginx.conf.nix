@@ -1,5 +1,6 @@
-{ lib, cfg }:
+{ lib, cfg, derived }:
 let
+  xrayEnable = cfg.services.xray.enable;
 in
 ''
 events {
@@ -16,12 +17,18 @@ stream {
                     'to $ssl_server_name';
 
     map $ssl_preread_server_name $pass_domains {
-        ${cfg.services.xray.maskingSni} reality; # xtls reality sni
+        ${if xrayEnable then "${derived.services.xray.maskingSni} reality;" else ""}
         default fallthrough; # traefik fallthrough
     }
 
-    upstream reality {
-        server xray:443;
+    ${
+      if xrayEnable then
+''
+        upstream reality {
+            server xray:443;
+        }
+''
+      else ""
     }
 
     upstream fallthrough {

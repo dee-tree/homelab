@@ -8,6 +8,7 @@
 }: {
   config,
   fleet,
+  derived,
   lib,
   pkgs,
   ...
@@ -64,6 +65,7 @@
     # Bridge for passing hostConfig into home-manager module
     _module.args.hostConfig = config.homelab;
     _module.args.fleet = fleet;
+    _module.args.derived = derived;
 
     # Keep this unchanged after initial deployment.
     home.stateVersion = "26.05";

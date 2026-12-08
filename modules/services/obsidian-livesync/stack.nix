@@ -2,11 +2,13 @@
   hostConfig,
   config,
   scfg,
+  name,
   lib,
   pkgs,
   ...
 }: let
   livesyncConfig = pkgs.writeText "livesync.ini" (import ./config/livesync.ini.nix {inherit hostConfig lib;});
+  webHost = if hostConfig.services.xray.masking.service == name then "|| Host(`www.${hostConfig.domain}`)" else "";
 in {
   main = {
     volumes = [
@@ -20,7 +22,7 @@ in {
     labels = {
       "traefik.enable" = "true";
       # "traefik.http.routers.obsidian.rule" = "Host(`${scfg.subdomain}.${hostConfig.domain}`) && (Path(`/`) || Path(`/_session`) || PathRegexp(`^/obsidian(/.*)\$`))";
-      "traefik.http.routers.obsidian.rule" = "Host(`${scfg.subdomain}.${hostConfig.domain}`)";
+      "traefik.http.routers.obsidian.rule" = "Host(`${scfg.subdomain}.${hostConfig.domain}`) ${webHost}";
       "traefik.docker.network" = "revproxy";
       "traefik.http.routers.obsidian.service" = "obsidian";
       "traefik.http.services.obsidian.loadbalancer.server.port" = "5984";

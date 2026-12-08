@@ -13,8 +13,11 @@
 
   mkServiceOpts = service: mkOption {
     default = {};
-    type = lib.types.submodule {
-      imports = [ ./services ] ++ (lib.optional (builtins.pathExists ./services/${service}) ./services/${service});
+    type = lib.types.submoduleWith {
+      modules = [
+        ./services
+        { _module.args.hostConfig = config; }
+      ] ++ (lib.optional (builtins.pathExists ./services/${service}) ./services/${service});
     };
   };
 

@@ -98,6 +98,7 @@
     }
     // import ./lib {
       inherit (nixpkgs) lib;
+      inherit (self.fleet) fleet;
       inherit (self) systemConfigs;
     };
 }

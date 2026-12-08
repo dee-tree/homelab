@@ -1,6 +1,7 @@
 {
   hostConfig,
   scfg,
+  name,
   lib,
   pkgs,
   ...
@@ -8,6 +9,7 @@
   radicaleConfig = pkgs.writeText "radicale-config" (import ./config/config.nix {
     inherit hostConfig lib;
   });
+  webHost = if hostConfig.services.xray.masking.service == name then "|| Host(`www.${hostConfig.domain}`)" else "";
 in {
   main = {
     # Run as root inside rootless container, mapping to worker on the host
@@ -20,7 +22,7 @@ in {
     ];
     labels = {
       "traefik.enable" = "true";
-      "traefik.http.routers.radicale.rule" = "Host(`${scfg.subdomain}.${hostConfig.domain}`)";
+      "traefik.http.routers.radicale.rule" = "Host(`${scfg.subdomain}.${hostConfig.domain}`) ${webHost}";
       "traefik.docker.network" = "revproxy";
       "traefik.http.routers.radicale.service" = "radicale";
       "traefik.http.services.radicale.loadbalancer.server.port" = "80";

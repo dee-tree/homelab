@@ -12,13 +12,14 @@
     config,
     hostConfig,
     fleet,
+    derived,
     lib,
     pkgs,
     ...
   }: let
     scfg = hostConfig.services.${name};
     user = hostConfig.users.${scfg.runtimeUser};
-    args = {inherit config hostConfig fleet scfg user lib pkgs;};
+    args = {inherit config hostConfig derived fleet scfg name user lib pkgs;};
     cname = suffix:
       if suffix == "main"
       then name

@@ -1,4 +1,5 @@
 {
+  fleet,
   systemConfigs,
   lib,
   ...
@@ -16,6 +17,7 @@
     host,
     clientName,
   }: let
+    derived = fleet.${host}.derived;
     scfg = cfg.services.xray;
     client =
       lib.findFirst
@@ -29,7 +31,7 @@
       host = cfg.domain;
       publicKey = scfg.publicKey;
 
-      serverName = scfg.maskingSni;
+      serverName = derived.services.xray.maskingSni;
       name = "${host}";
     };
 in {

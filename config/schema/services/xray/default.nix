@@ -1,4 +1,4 @@
-{lib, ...}: let
+{hostConfig, lib, ...}: let
   inherit (lib) mkOption types mkEnableOption;
 
   vlessClientOption = types.submodule {
@@ -26,9 +26,17 @@ in {
       description = "hostname where xray is hosted";
     };
 
-    maskingSni = mkOption {
-      type = types.str;
-      description = "Masking SNI domain";
+    masking = {
+      sni = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Masking SNI domain";
+      };
+      service = mkOption {
+        type = types.nullOr (types.enum (builtins.attrNames (hostConfig.services)));
+        default = null;
+        description = "local service which domain should be used for SNI masking";
+      };
     };
 
     subscriptionSubPath = mkOption {
