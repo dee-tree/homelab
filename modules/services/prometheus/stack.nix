@@ -1,4 +1,5 @@
 {
+  fleet,
   hostConfig,
   config,
   scfg,
@@ -7,7 +8,7 @@
   ...
 }: let
   yaml = pkgs.formats.yaml {};
-  prometheusConfig = yaml.generate "prometheus.yml" (import ./config/prometheus.yml.nix {inherit hostConfig lib;});
+  prometheusConfig = yaml.generate "prometheus.yml" (import ./config/prometheus.yml.nix {inherit fleet hostConfig lib;});
 
   ruleFiles = lib.attrNames (lib.filterAttrs (name: type: type == "regular") (builtins.readDir ./rules));
   ruleGroups = map (name: import (./rules/${name}) {inherit name hostConfig lib;}) ruleFiles;

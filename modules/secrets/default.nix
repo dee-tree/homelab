@@ -18,16 +18,25 @@
   merged = items: lib.mkMerge (lib.mapAttrsToList toSops items);
 
   username = user: cfg.users.${user}.name;
-  
+
   rootServices = lib.filterAttrs (_: scfg: isRoot scfg.runtimeUser) services;
   userServices = lib.filterAttrs (_: scfg: !isRoot scfg.runtimeUser) services;
   users = lib.unique (lib.mapAttrsToList (_: scfg: username scfg.runtimeUser) userServices);
 in {
   config = {
     sops.secrets = merged rootServices;
-    home-manager.users = lib.genAttrs users (user: {
-      sops.secrets = merged (lib.filterAttrs (_: scfg: (username scfg.runtimeUser) == user) userServices);
-    });
+    home-manager.users = lib.mkMerge [
+      (lib.genAttrs users (user: {
+        sops.secrets = merged (lib.filterAttrs (_: scfg: (username scfg.runtimeUser) == user) userServices);
+      }))
+      # {
+      #   ${cfg.users.worker.name}.sops.secrets."xray/uuid" = {
+      #     sopsFile = dir + "/xray.uuid.yaml";
+      #     key = "uuid";
+      #     mode = "0400";
+      #   };
+      # }
+    ];
     assertions =
       lib.mapAttrsToList (service: _: {
         assertion = builtins.pathExists (dir + "/${service}.yaml");

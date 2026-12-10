@@ -6,7 +6,7 @@
   privateKey
 }: let
   scfg = cfg.services.xray;
-  verbose = cfg.verbose || scfg.verbose || true;
+  verbose = cfg.verbose || scfg.verbose;
   isHub = derived.mesh.isHub;
   hubSni = fleet.${cfg.mesh.hub}.derived.services.xray.maskingSni;
   hubPubKey = fleet.${cfg.mesh.hub}.services.xray.publicKey;
@@ -90,7 +90,7 @@
         address = hubAddress;
         port = 443;
         users = [{
-          id = "TODO: template";
+          id = scfg.id;
           encryption = "none";
           flow = "xtls-rprx-vision";
         }];
@@ -103,7 +103,7 @@
         serverName = hubSni;
         fingerprint = "firefox";
         publicKey = hubPubKey;
-        shortId = "TODO: template";
+        shortId = scfg.sid;
       };
     };
   };

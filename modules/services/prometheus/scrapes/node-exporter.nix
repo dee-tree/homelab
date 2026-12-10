@@ -1,13 +1,21 @@
 {
+  fleet,
   hostConfig,
   lib,
   ...
 }: let
   internalIp = hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp;
+
+  exporterNodes = lib.filter (name: fleet.${name}.services.node-exporter.enable) (lib.attrNames fleet);
+  exporterTargets =
+    lib.map (host: {
+      targets = ["${hostConfig.mesh.hosts.${host}.internalIp}:${toString hostConfig.services.node-exporter.port}"];
+      labels.host = fleet.${host}.hostname;
+    })
+    exporterNodes;
 in
   assert (hostConfig.services.node-exporter.enable or false) || throw "Node-exporter should be available for prometheus, otherwise consider rewriting scraping";
-  assert (hostConfig.services.alertmanager.enable or false) || throw "Node-exporter should be available for prometheus, otherwise consider rewriting scraping";
-  [
+  assert (hostConfig.services.alertmanager.enable or false) || throw "Node-exporter should be available for prometheus, otherwise consider rewriting scraping"; [
     {
       job_name = "prometheus";
       static_configs = [
@@ -26,18 +34,8 @@ in
         }
       ];
     }
+    {
+      job_name = "node";
+      static_configs = exporterTargets;
+    }
   ]
-  ++ lib.optional hostConfig.services.node-exporter.enable {
-    job_name = "node";
-    static_configs = [
-      {
-        targets = ["${internalIp}:${toString hostConfig.services.node-exporter.port}"];
-        labels.host = hostConfig.hostname;
-      }
-    ];
-  }
-# lib.mapAttrsToList (host: h: {
-#   targets = ["${h.address}:${toString h.nodeExporterPort}"];
-#   labels = {inherit host;};
-# })
-# inv.hosts;

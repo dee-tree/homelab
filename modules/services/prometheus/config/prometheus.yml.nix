@@ -1,4 +1,5 @@
 {
+  fleet,
   hostConfig,
   lib,
   ...
@@ -30,6 +31,6 @@
   };
 
   scrape_configs = import ../scrapes/node-exporter.nix {
-    inherit hostConfig lib;
+    inherit fleet hostConfig lib;
   };
 }

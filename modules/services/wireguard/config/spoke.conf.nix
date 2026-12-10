@@ -49,6 +49,10 @@ in
       PostUp   = iptables -I FORWARD 2 -i ${cfg.wan} -o %i -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
       # NATing ethernet access
       PostUp   = iptables -t nat -A POSTROUTING -s ${subnet} -o ${cfg.wan} -j MASQUERADE
+      # access to node-exporter
+      PostUp   = iptables -I INPUT 1 -i %i -s 10.100.0.0/16 -p tcp --dport 9100 -j ACCEPT
+      # remove access to node-exporter
+      PostDown = iptables -D INPUT -i %i -s 10.100.0.0/16 -p tcp --dport 9100 -j ACCEPT
       PostDown = iptables -D FORWARD -i %i -o ${cfg.wan} -j ACCEPT
       PostDown = iptables -D FORWARD -i ${cfg.wan} -o %i -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
       PostDown = iptables -t nat -D POSTROUTING -s ${subnet} -o ${cfg.wan} -j MASQUERADE

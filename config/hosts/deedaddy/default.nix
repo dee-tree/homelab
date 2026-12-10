@@ -11,7 +11,7 @@ in {
   services.restic.enable = true;
   services.wireguard.enable = true;
   # services.prometheus.enable = true;
-  # services.node-exporter.enable = true;
+  services.node-exporter.enable = true;
   # services.ntfy.enable = true;
   # services.grafana.enable = true;
   # services.alertmanager.enable = true;

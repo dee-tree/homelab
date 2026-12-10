@@ -50,6 +50,17 @@ in {
       description = "Public key";
     };
 
+    id = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "host uuid for hub authentication";
+    };
+    sid = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "host short id for hub authentication";
+    };
+
     vlessClients = mkOption {
       type = types.listOf vlessClientOption;
       default = [];
