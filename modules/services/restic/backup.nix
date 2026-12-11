@@ -38,7 +38,7 @@ in {
       passwordFile = rcfg.passwordFile;
       environmentFile = rcfg.envFile;
       paths = lib.mapAttrsToList (_: scfg: "${scfg.backup.exporter.exportRelativePath}/current") exporters;
-      backupPrepareCommand = lib.concatMapStringsSep "\n" (exporter: "/usr/bin/sudo -n ${pkgs.systemd}/bin/systemctl start backup-export-${exporter}.service") (builtins.attrNames exporters);
+      backupPrepareCommand = lib.concatMapStringsSep "\n" (exporter: "/usr/bin/sudo -n /usr/bin/systemctl start backup-export-${exporter}.service") (builtins.attrNames exporters);
       extraBackupArgs =
         [
           "--host"

@@ -30,7 +30,7 @@ in {
     backup.exporter.sources = [
       scfg.dataDir
     ];
-    backup.exporter.preCommand = lib.mkForce "${pkgs.systemd}/bin/systemctl --user --machine=worker@.host stop podman-radicale.service";
-    backup.exporter.postCommand = lib.mkForce "${pkgs.systemd}/bin/systemctl --user --machine=worker@.host start podman-radicale.service";
+    backup.exporter.preCommand = lib.mkForce "/usr/bin/systemctl --user --machine=worker@.host stop podman-radicale.service";
+    backup.exporter.postCommand = lib.mkForce "/usr/bin/systemctl --user --machine=worker@.host start podman-radicale.service";
   };
 }

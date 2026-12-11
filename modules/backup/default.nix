@@ -67,7 +67,7 @@ in {
       users = [cfg.users.backup.name];
       runAs = "root";
       commands = map (name: {
-        command = "${pkgs.systemd}/bin/systemctl start backup-export-${name}.service";
+        command = "/usr/bin/systemctl start backup-export-${name}.service";
         options = ["NOPASSWD"];
       }) (builtins.attrNames enabledExporters);
     }
