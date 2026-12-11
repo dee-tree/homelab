@@ -23,8 +23,9 @@
 in {
   imports = [service];
 
-  config.systemd.tmpfiles.rules =
-    lib.optional scfg.repositories.local.enable
+  config.systemd.tmpfiles.rules = [
+    "d ${scfg.exportRoot} 0700 ${username scfg.runtimeUser} ${username scfg.runtimeUser} - -"
+  ] ++ lib.optional scfg.repositories.local.enable
       "d ${scfg.repositories.local.repository} 0700 ${username scfg.runtimeUser} ${username scfg.runtimeUser} - -"
     ++ lib.optional scfg.repositories.dummy.enable
       "d ${scfg.repositories.dummy.repository} 0700 ${username scfg.runtimeUser} ${username scfg.runtimeUser} - -";
