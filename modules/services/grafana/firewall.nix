@@ -4,14 +4,15 @@
   pkgs,
   ...
 }: let
+  web = config.homelab.services.grafana.endpoints.web;
   ruleset = pkgs.writeText "grafana.nft" ''
     add table inet grafana
     delete table inet grafana
 
     table inet grafana {
       chain input {
-        iifname "lo" tcp dport 3000 accept
-        tcp dport 3000 drop
+        iifname "lo" tcp dport ${toString web.hostPort} accept
+        tcp dport ${toString web.hostPort} drop
       }
     }
   '';

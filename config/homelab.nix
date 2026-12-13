@@ -18,7 +18,7 @@
     services = lib.genAttrs services (
       service:
         import ./services/${service} {
-          inherit config lib;
+          inherit config lib service;
         }
     );
     mesh = import ./mesh.nix;

@@ -51,6 +51,14 @@ in
       PostUp   = iptables -t nat -A POSTROUTING -s ${subnet} -o ${cfg.wan} -j MASQUERADE
       # access to node-exporter
       PostUp   = iptables -I INPUT 1 -i %i -s 10.100.0.0/16 -p tcp --dport 9100 -j ACCEPT
+      # access to radicale
+      PostUp   = iptables -I INPUT 1 -i %i -s 10.100.0.0/16 -p tcp --dport ${toString cfg.services.radicale.endpoints.web.hostPort} -j ACCEPT
+      # access to obsidian
+      PostUp   = iptables -I INPUT 1 -i %i -s 10.100.0.0/16 -p tcp --dport ${toString cfg.services.obsidian-livesync.endpoints.web.hostPort} -j ACCEPT
+      # remove access to obsidian
+      PostDown = iptables -D INPUT -i %i -s 10.100.0.0/16 -p tcp --dport ${toString cfg.services.obsidian-livesync.endpoints.web.hostPort} -j ACCEPT
+      # remove access to radicale
+      PostDown = iptables -D INPUT -i %i -s 10.100.0.0/16 -p tcp --dport ${toString cfg.services.radicale.endpoints.web.hostPort} -j ACCEPT
       # remove access to node-exporter
       PostDown = iptables -D INPUT -i %i -s 10.100.0.0/16 -p tcp --dport 9100 -j ACCEPT
       PostDown = iptables -D FORWARD -i %i -o ${cfg.wan} -j ACCEPT

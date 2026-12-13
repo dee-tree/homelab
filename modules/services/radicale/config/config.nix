@@ -1,11 +1,11 @@
-{ lib, hostConfig }:
+{ lib, hostConfig, web, ... }:
 let
 cfg = hostConfig;
 verbose = cfg.verbose || cfg.services.radicale.verbose;
 in
 ''
-[server]
-    hosts = 0.0.0.0:80
+    [server]
+    hosts = 0.0.0.0:${toString web.containerPort}
 
     [auth]
     type = htpasswd

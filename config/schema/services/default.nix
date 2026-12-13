@@ -8,6 +8,10 @@
 in {
   options = {
     enable = mkEnableOption "Enable ${service} service";
+    type = mkOption {
+      type = types.enum ["image" "systemd"];
+      description = "Service type: how it should run on the system";
+    };
 
     runtimeUser = lib.mkOption {
       type = lib.types.str;
@@ -39,6 +43,22 @@ in {
       type = types.listOf types.str;
       default = [];
       description = "Extra podman volume specs.";
+    };
+
+    endpoints = mkOption {
+      type = types.attrsOf (import ./endpoint.nix {inherit lib;});
+      default = {};
+    };
+
+    group = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "How the service is related to other services";
+    };
+
+    probes = mkOption {
+      type = types.attrsOf (import ../probe.nix {inherit lib;});
+      default = {};
     };
 
     dataOwner = {

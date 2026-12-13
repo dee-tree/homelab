@@ -6,6 +6,7 @@
   pkgs,
   ...
 }: let
+  inherit (scfg.endpoints) web;
   yaml = pkgs.formats.yaml {};
   alertManagerConfig = yaml.generate "alertmanager.yml" (import ./config/alertmanager.yml.nix {inherit config hostConfig lib;});
   ntfyTokenFile = hostConfig.services.ntfy.secrets.alertmanager_token.path;
@@ -25,14 +26,16 @@ in {
       "${scfg.stateDir}:/alertmanager:U"
     ];
     network = ["monitoring.network"];
-    labels = {
-    };
+    ports = [
+      "${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:${toString web.hostPort}:${toString web.containerPort}"
+    ];
     exec = lib.concatStringsSep " " [
       "--config.file=/etc/alertmanager/alertmanager.yml"
       "--storage.path=/alertmanager"
+      "--web.external-url=http://${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:${toString web.hostPort}"
     ];
     extraConfig = {
-      Container.HealthCmd = "wget -q --spider http://127.0.0.1:9093/-/ready || exit 1";
+      Container.HealthCmd = "wget -q --spider http://127.0.0.1:${toString web.containerPort}/-/ready || exit 1";
       Unit = {
         Requires = ["sops-nix.service"];
         After = ["sops-nix.service"];

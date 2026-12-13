@@ -9,6 +9,7 @@
   internalIp = cfg.mesh.hosts.${cfg.hostname}.internalIp;
   systemdCollectors = [
     "traefik"
+    "podman.*"
     "nginx"
     "restic.*"
     "backup.*"

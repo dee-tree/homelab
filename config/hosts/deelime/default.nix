@@ -10,9 +10,10 @@ in {
   services.wireguard.enable = true;
 
   services.restic.disableWithReason = "No persistent data on host";
-  
+
   services.prometheus.enable = true;
   services.node-exporter.enable = true;
+  services.blackbox-exporter.enable = true;
   services.ntfy.enable = true;
   services.alertmanager.enable = true;
   services.grafana.enable = true;

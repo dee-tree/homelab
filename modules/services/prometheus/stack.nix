@@ -7,6 +7,7 @@
   pkgs,
   ...
 }: let
+  inherit (scfg.endpoints) web;
   yaml = pkgs.formats.yaml {};
   prometheusConfig = yaml.generate "prometheus.yml" (import ./config/prometheus.yml.nix {inherit fleet hostConfig lib;});
 
@@ -30,17 +31,18 @@ in {
       "${scfg.dataDir}:/prometheus"
     ];
     network = ["monitoring.network"];
-    labels = {
-    };
+    ports = [
+      "${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:${toString web.hostPort}:${toString web.containerPort}"
+    ];
     exec = lib.concatStringsSep " " [
       "--config.file=/etc/prometheus/prometheus.yml"
       "--storage.tsdb.path=/prometheus"
       "--storage.tsdb.retention.time=${scfg.retention}"
-      # "--web.external-url=" # TODO: set visible url for prometheus (instead of container hash in alerts). Probably show internal mesh ip or resolved internal hostname
+      "--web.external-url=http://${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:${toString web.hostPort}"
     ];
     extraConfig = {
       Container.User = "0";
-      Container.HealthCmd = "wget -q --spider http://127.0.0.1:9090/-/ready";
+      Container.HealthCmd = "wget -q --spider http://127.0.0.1:${toString web.containerPort}/-/ready";
     };
   };
 }
