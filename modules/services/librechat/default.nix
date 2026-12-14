@@ -17,7 +17,7 @@
       driver = "bridge";
     };
     home.activation.librechatDirs = lib.hm.dag.entryBefore ["writeBoundary"] ''
-      mkdir -p ${scfg.dataDir}/{mongo,meili,uploads,images,logs}
+      mkdir -p ${scfg.dataDir}/{mongo,meili,searxng,uploads,images}
     '';
     systemd.user.tmpfiles.rules = [
       "d ${scfg.dataDir} 0700 - - - -"
@@ -29,6 +29,11 @@
       JWT_REFRESH_SECRET=${scfg.secrets.jwt_refresh_secret.placeholder}
       MEILI_MASTER_KEY=${scfg.secrets.meili_master_key.placeholder}
       OPENROUTER_API_KEY=${scfg.secrets.openrouter_api_key.placeholder}
+      KEENABLE_API_KEY=${scfg.secrets.keenable_api_key.placeholder}
+    '';
+
+    sops.templates."searxng.env".content = ''
+      SEARXNG_SECRET=${scfg.secrets.searxng_secret.placeholder};
     '';
   };
 

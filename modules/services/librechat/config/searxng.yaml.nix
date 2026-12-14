@@ -1,0 +1,9 @@
+{...}: {
+  use_default_settings = true;
+  search.formats = ["html" "json"];
+  server = {
+    limiter = false;
+    image_proxy = true;
+    # secret_key comes from SEARXNG_SECRET
+  };
+}

@@ -15,6 +15,7 @@ in {
     description = "Path to persistent data on the host";
   };
 
+
   secrets = lib.mkOption {
     type = types.attrsOf secretsSpec;
     default = {
@@ -24,7 +25,9 @@ in {
       jwt_refresh_secret = {};
       meili_master_key = {};
       openrouter_api_key = {};
-      postgres_password = {};
+      postgres_password = {}; # Unused, reserved for RAG?
+      keenable_api_key = {};
+      searxng_secret = {};
     };
   };
 }

@@ -12,6 +12,7 @@
   librechatConfig = yaml.generate "librechat.yaml" (import ./config/librechat.yaml.nix {
     #   inherit hostConfig lib web;
   });
+  searxngConfig = yaml.generate "searxng.yaml" (import ./config/searxng.yaml.nix {});
   webHost =
     if hostConfig.services.xray.masking.service == name
     then "|| Host(`www.${hostConfig.domain}`)"
@@ -20,7 +21,6 @@
 in {
   main = {
     # Run as root inside rootless container, mapping to worker on the host
-    # user = "0:0";
     volumes = [
       "${librechatConfig}:/app/librechat.yaml:ro"
       "${scfg.dataDir}/uploads:/app/client/public/uploads"
@@ -67,18 +67,33 @@ in {
     };
   };
   mongo = {
-    image = "docker.io/library/mongo:8";
+    image = "${scfg.mongo.image}:${scfg.mongo.label}";
     exec = "mongod --noauth";
     network = [net];
     volumes = ["${scfg.dataDir}/mongo:/data/db"];
     extraConfig.Container.HealthCmd = "mongosh --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1";
   };
   meili = {
-    image = "docker.io/getmeili/meilisearch:v1.12.3";
+    image = "${scfg.meili.image}:${scfg.meili.label}";
     network = [net];
     environmentFile = [config.sops.templates."librechat.env".path];
     environment = {MEILI_NO_ANALYTICS = "true";};
     volumes = ["${scfg.dataDir}/meili:/meili_data"];
     extraConfig.Container.HealthCmd = "curl -fsS http://127.0.0.1:7700/health || exit 1";
+    # Uncomment on version update:
+    # exec = lib.concatStringsSep " " [
+    #   "meilisearch --experimental-dumpless-upgrade"
+    # ];
+  };
+  searxng = {
+    image = "${scfg.searxng.image}:${scfg.searxng.label}";
+    network = [net];
+    environmentFile = [ config.sops.templates."searxng.env".path ];
+    environment.FORCE_OWNERSHIP = "false";
+    volumes = [
+      "${searxngConfig}:/etc/searxng/settings.yml:ro"
+      "${scfg.dataDir}/searxng:/var/cache/searxng:U"
+    ];
+    extraConfig.Container.HealthCmd = "wget -q --spider http://127.0.0.1:8080/healthz || exit 1";
   };
 }
