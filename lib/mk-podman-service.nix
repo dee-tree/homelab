@@ -43,7 +43,7 @@
               RestartSec = "5s";
             };
             Container = {
-              ContainerName = name;
+              ContainerName = if (suffix == "main") then name else "${name}-${suffix}";
               HealthInterval = "30s";
               HealthTimeout = "5s";
               HealthRetries = 3;

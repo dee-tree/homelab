@@ -8,4 +8,5 @@
 
   radicale = 20021;
   obsidian-livesync = 20022;
+  librechat = 20023;
 }

@@ -18,6 +18,7 @@ in {
 
   services.radicale.enable = true;
   services.obsidian-livesync.enable = true;
+  services.librechat.enable = true;
 
   users.worker.name = "worker";
   users.backup.name = "homelab-backup";
