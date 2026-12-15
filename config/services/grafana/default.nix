@@ -7,6 +7,11 @@
   # ip4 = "10.90.0.10";
   backup.exporter.disableWithReason = "No need to backup monitoring data. Or probably backup configs?...";
 
+  postgres = {
+    image = "docker.io/library/postgres";
+    label = import ./version-postgres.nix;
+  };
+
   endpoints = {
     web = {
       protocol = "http";

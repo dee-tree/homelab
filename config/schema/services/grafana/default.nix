@@ -8,6 +8,15 @@ in {
       description = "Internal host http port for grafana";
     };
 
+    postgres = {
+      image = mkOption {
+        type = types.str;
+      };
+      label = mkOption {
+        type = types.str;
+      };
+    };
+
     adminUsername = mkOption {
       type = types.str;
       description = "Admin username";

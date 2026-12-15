@@ -34,7 +34,7 @@
     };
 
     services.podman.containers = lib.mapAttrs' (suffix: container:
-      lib.nameValuePair (cname suffix) (
+      lib.nameValuePair (cname suffix) (lib.mkMerge [
         {
           autoStart = true;
           extraConfig = {
@@ -43,7 +43,7 @@
               RestartSec = "5s";
             };
             Container = {
-              ContainerName = if (suffix == "main") then name else "${name}-${suffix}";
+              ContainerName = cname suffix;
               HealthInterval = "30s";
               HealthTimeout = "5s";
               HealthRetries = 3;
@@ -57,9 +57,9 @@
           image = lib.mkIf (suffix == "main") "${scfg.image}:${scfg.label}";
           ip4 = lib.mkIf (suffix == "main" && scfg.ip4 != null) scfg.ip4;
         }
-        // lib.optionalAttrs network {network = [name];}
-        // container
-      ))
+        (lib.optionalAttrs (builtins.trace ("network for ${cname suffix}: ${toString network}") network) {network = [name];})
+        container
+      ]))
     defs;
   };
   # // lib.optionalAttrs (homeExtra != null) (homeExtra args);

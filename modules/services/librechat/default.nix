@@ -13,6 +13,7 @@
     pkgs,
     ...
   }: {
+    # TODO: looks like it's not required
     services.podman.networks.librechat = {
       driver = "bridge";
     };

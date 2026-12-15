@@ -54,7 +54,7 @@ in {
     };
     network = [
       "revproxy.network"
-      net
+      net # TODO: looks like it's not required to specify net
     ];
     extraConfig = {
       Container = {

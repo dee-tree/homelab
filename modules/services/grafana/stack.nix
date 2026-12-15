@@ -20,6 +20,11 @@
       cp ${nodeExporterDashboard} $out/host/node-exporter.json
       cp ${blackboxExporterDashboard} $out/host/blackbox.json
     '';
+
+  db = {
+    username = "grafana";
+    name = "grafana";
+  };
 in {
   main = {
     volumes = [
@@ -33,6 +38,7 @@ in {
     network = ["monitoring.network"];
     labels = {
     };
+    environmentFile = [ config.sops.templates."postgres.env".path ];
     environment = {
       GF_SERVER_DOMAIN = "${web.subdomain}.${hostConfig.domain}";
       GF_SERVER_ROOT_URL = "https://${web.subdomain}.${hostConfig.domain}";
@@ -45,9 +51,35 @@ in {
       GF_UNIFIED_ALERTING_ENABLED = "true";
       GF_UNIFIED_ALERTING_EXECUTE_ALERTS = "false"; # Avoids duplications with alertmanager
       GF_ALERTING_ENABLED = "false";  # Disables legacy alerting
+
+      GF_DATABASE_TYPE          = "postgres";
+      GF_DATABASE_HOST          = "grafana-postgres:5432";
+      GF_DATABASE_NAME          = db.name;
+      GF_DATABASE_USER          = db.username;
+      GF_DATABASE_SSL_MODE      = "disable";
+      GF_DATABASE_MAX_OPEN_CONN = "25";
     };
     extraConfig = {
       Container.HealthCmd = "curl -fsS http://localhost:${toString web.containerPort}/${web.path}";
+      Unit = {
+        Requires = ["sops-nix.service" "podman-grafana-postgres.service"];
+        After = ["sops-nix.service" "podman-grafana-postgres.service"];
+      };
+    };
+  };
+
+  postgres = {
+    image = "${scfg.postgres.image}:${scfg.postgres.label}";
+    environmentFile = [ config.sops.templates."postgres.env".path ];
+    volumes = [
+      "${scfg.dbDir}:/var/lib/postgresql" # keep in mind that data directory changed for postgres 18+
+    ];
+    environment = {
+      POSTGRES_DB   = db.name;
+      POSTGRES_USER = db.username;
+    };
+    extraConfig = {
+      Container.HealthCmd = "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB";
       Unit = {
         Requires = ["sops-nix.service"];
         After = ["sops-nix.service"];
