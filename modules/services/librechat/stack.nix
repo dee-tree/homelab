@@ -51,6 +51,7 @@ in {
       DOMAIN_SERVER = "https://${web.subdomain}${hostConfig.domain}";
       ALLOW_REGISTRATION = "false";
       ALLOW_EMAIL_LOGIN = "true";
+      SCHEDULES_SINGLE_PROCESS = true; # Allows Scheduled Chats without Redis; only for single deployment
     };
     network = [
       "revproxy.network"

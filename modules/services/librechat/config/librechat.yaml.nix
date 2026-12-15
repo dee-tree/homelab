@@ -1,12 +1,20 @@
 {...}: {
   version = "1.3.19";
   cache = true;
+
   interface.webSearch = true;
   interface.agents = true;
+
   interface.schedules = {
     use = true;
     create = true;
+    maxPerUser = 25;
+    minIntervalMinutes = 60;
+    autoDisableAfterFailures = 5;
+    fireConcurrency = 5;
+    requireProject = false;
   };
+
   endpoints.custom = [
     {
       name = "OpenRouter";
@@ -25,8 +33,9 @@
       titleConvo = true;
     }
   ];
+
   webSearch = {
-  searchProvider = "searxng";
+    searchProvider = "searxng";
     searxngInstanceUrl = "http://librechat-searxng:8080";
     scraperProvider = "keenable";
     keenableApiKey = "\${KEENABLE_API_KEY}";
