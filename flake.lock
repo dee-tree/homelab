@@ -160,11 +160,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796502830,
-        "narHash": "sha256-+FZ3w/N8rwNnYAiSDPtPRh7ktEprMkLPckPKr69aXR4=",
+        "lastModified": 1797367964,
+        "narHash": "sha256-ve9uGKljsa1N/ewnUN4mHnqoNzKpBrQCCw0AFQE9/6c=",
         "ref": "refs/heads/main",
-        "rev": "2700779eb14bfe2d6a81fcf0e8e03d7a2fe6c2f1",
-        "revCount": 15,
+        "rev": "c078aaa9d4c3e8c820760340364402e74e457fed",
+        "revCount": 26,
         "type": "git",
         "url": "ssh://git@github.com/dee-tree/homelab.secrets.git"
       },
