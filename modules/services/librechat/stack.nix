@@ -23,9 +23,9 @@ in {
     # Run as root inside rootless container, mapping to worker on the host
     volumes = [
       "${librechatConfig}:/app/librechat.yaml:ro"
-      "${scfg.dataDir}/uploads:/app/client/public/uploads"
-      "${scfg.dataDir}/images:/app/client/public/images"
-      "/var/log/librechat:/app/api/logs"
+      "${scfg.dataDir}/uploads:/app/client/public/uploads:U"
+      "${scfg.dataDir}/images:/app/client/public/images:U"
+      "/var/log/librechat:/app/api/logs:U"
     ];
     ports = [
       "${hostConfig.mesh.hosts.${hostConfig.hostname}.internalIp}:${toString web.hostPort}:${toString web.containerPort}"
