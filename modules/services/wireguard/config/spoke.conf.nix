@@ -66,8 +66,6 @@ in
       PostDown = iptables -t nat -D POSTROUTING -s ${subnet} -o ${cfg.wan} -j MASQUERADE
       # PostDown = iptables -D INPUT ${wgrule} || true
 
-      ${lib.concatStringsSep "\n\n" peers}
-
       ${lib.concatStringsSep "\n\n" hubs}
 
 

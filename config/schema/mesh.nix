@@ -27,6 +27,10 @@ in {
     type = types.str;
     description = "Hub node hostname for mesh network";
   };
+  exit = mkOption {
+    type = types.str;
+    description = "Exit node hostname for mesh network";
+  };
   subnet = mkOption {
     type = types.str;
     description = "Mesh network subnet";

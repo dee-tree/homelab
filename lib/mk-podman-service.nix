@@ -57,7 +57,7 @@
           image = lib.mkIf (suffix == "main") "${scfg.image}:${scfg.label}";
           ip4 = lib.mkIf (suffix == "main" && scfg.ip4 != null) scfg.ip4;
         }
-        (lib.optionalAttrs (builtins.trace ("network for ${cname suffix}: ${toString network}") network) {network = [name];})
+        (lib.optionalAttrs network {network = [name];})
         container
       ]))
     defs;

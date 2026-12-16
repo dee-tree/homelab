@@ -7,9 +7,10 @@
   ...
 }: let
   isHub = derived.mesh.isHub;
+  isExit = derived.mesh.isExit;
   confFile = if isHub then ./config/hub.conf.nix else ./config/spoke.conf.nix;
   wgConfig = pkgs.writeTextDir "wg0.conf" (import confFile {
-    inherit cfg scfg lib;
+    inherit derived cfg scfg lib isHub isExit;
   });
 in
   # TODO: cannot refer to cfg here due to import in outside.
@@ -17,10 +18,10 @@ in
   lib.mkIf scfg.enable {
     environment.etc."sysctl.d/90-mesh.conf".text = ''
       net.ipv4.ip_forward = ${
-        if isHub
+        if isHub || isExit
         then "1"
         else "0"
-      }  # only if peers will forward through the hub
+      } # If considered as exit node
     '';
 
     systemd.services.wg-mesh = {

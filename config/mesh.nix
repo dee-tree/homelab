@@ -1,6 +1,7 @@
 {
   enable = true; # Could be configured per-host
   hub = "deelime";
+  exit = "deedaddy";
   # lib.last (lib.splitString "/" mesh.subnet)
   subnet = "10.100.0.0/16";
   hosts = {
