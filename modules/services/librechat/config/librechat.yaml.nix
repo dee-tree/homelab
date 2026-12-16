@@ -2,6 +2,10 @@
   version = "1.3.19";
   cache = true;
 
+  memory = {
+    disabled = false;
+  };
+
   interface.webSearch = true;
   interface.agents = true;
 
