@@ -4,6 +4,11 @@
   exit = "deedaddy";
   # lib.last (lib.splitString "/" mesh.subnet)
   subnet = "10.100.0.0/16";
+
+  dns = {
+    internalIp = "10.100.0.53";
+  };
+  
   hosts = {
     deelime = {
       internalIp = "10.100.0.1";

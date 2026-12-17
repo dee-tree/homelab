@@ -36,6 +36,13 @@ in {
     description = "Mesh network subnet";
   };
 
+  dns = {
+    internalIp = mkOption {
+      type = types.str;
+      description = "Internal mesh IP of the DNS server";
+    };
+  };
+
   hosts = mkOption {
     type = types.attrsOf (types.submodule hostType);
     default = {};
