@@ -28,7 +28,7 @@
   in {
     inbounds = builtins.concatLists (map (r: r.inbounds or []) inboundGroups);
     outbounds = builtins.concatLists (map (r: r.outbounds or []) outboundGroups);
-    routing.rules = builtins.concatLists (map (r: r.rules or []) routingGroups);
+    routing.rules = builtins.concatLists (map (r: r.rules or []) (lib.sortOn (r: r.priority) routingGroups));
   };
 in
   assert rules.inbounds != []; # At least 1 inbound should present
