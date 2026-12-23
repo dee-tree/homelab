@@ -19,6 +19,16 @@ in {
   # enable = true;
   priority = 20;
   rules = [
+    {
+      type = "field";
+      domain = [ "geosite:category-ru" "domain:ru" "domain:xn--p1ai" ];
+      outboundTag = tags.outbound.direct;
+    }
+    {
+      type = "field";
+      ip = [ "geoip:ru" ];
+      outboundTag = tags.outbound.direct;
+    }
     (mkWgRouting (builtins.trace ("Overlay wg clients routing via xray: ${toString wgClients}") wgClients))
   ];
 }
