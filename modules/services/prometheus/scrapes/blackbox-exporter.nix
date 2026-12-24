@@ -67,7 +67,8 @@
           # severity = spec.severity;
           group    = spec.group;
         };
-      }) (lib.filter (spec: spec.host != hostConfig.hostname || spec.via == "overlay") specs);
+      # }) (lib.filter (spec: spec.host != hostConfig.hostname || spec.via == "overlay") specs); # TODO: re-enable this
+      }) (lib.filter (spec: spec.host == hostConfig.hostname && spec.via == "overlay") specs);
       relabel_configs = relabel;
     }) specsGroups;
 
