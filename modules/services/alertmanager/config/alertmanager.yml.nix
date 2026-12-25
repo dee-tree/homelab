@@ -16,9 +16,14 @@
     X-Template = { values = ["yes"]; };
     X-Markdown = { values = ["yes"]; };
 
-    X-Title = {
+    X-Title = let
+      statusEmoji = ''{{if eq .status "resolved"}}${resolved}{{else if eq .commonLabels.severity "critical"}}${critical}{{else if eq .commonLabels.severity "warning"}}${warning}{{else}}${info}{{end}}'';
+      categoryEmoji = ''{{with (or .commonLabels.category .groupLabels.category)}}{{if eq . "crowdsec"}}🧱{{else if eq . "security"}}🛡️{{else if eq . "monitoring"}}🔭{{else if eq . "reachability"}}🖥️{{else if eq . "service"}}🌐{{else}}{{end}}{{else}}{{end}}'';
+      host = ''{{or .commonLabels.host "homelab"}}'';
+      title = ''{{or .commonAnnotations.title .commonLabels.alertname}}'';
+    in {
       values = [
-        ''{{if eq .status "resolved"}}${resolved}{{else if eq .commonLabels.severity "critical"}}${critical}{{else if eq .commonLabels.severity "warning"}}${warning}{{else}}${info}{{end}} {{or .commonLabels.host "homelab"}} · {{or .commonAnnotations.title .commonLabels.alertname}}''
+        ''${statusEmoji} ${categoryEmoji} ${host} · ${title}''
       ];
     };
     X-Message = {
@@ -31,12 +36,7 @@
         ''{{if eq .status "resolved"}}1{{else if eq .commonLabels.severity "digest"}}1{{else if eq .commonLabels.severity "critical"}}5{{else if eq .commonLabels.severity "warning"}}3{{else}}2{{end}}''
       ];
     };
-    X-Tags = {
-      values = [
-        ''{{if eq .status "resolved"}}white_check_mark{{else if eq .commonLabels.severity "critical"}}rotating_light{{else if eq .commonLabels.severity "warning"}}warning{{else}}information_source{{end}}''
-      ];
-    };
-    X-Click = { values = ["https://${hostConfig.services.grafana.subdomain}.${hostConfig.domain}/"]; };
+    X-Actions = { values = ["view, Grafana, https://${hostConfig.services.grafana.endpoints.web.subdomain}.${hostConfig.domain}/, clear=true"]; };
   };
 in
 {

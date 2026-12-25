@@ -31,11 +31,17 @@ in {
     }
     {
       alert = "CrowdsecParseErrors";
-      expr = ''sum(rate(cs_parser_hits_ko_total{job="crowdsec"}[10m])) / clamp_min(sum(rate(cs_parser_hits_total{job="crowdsec"}[10m])), 1) > ${toString (failingLogsThresholdPercents / 100)}'';
+      expr = ''
+        sum by (host) (rate(cs_parser_hits_ko_total{job="crowdsec"}[10m]))
+        /
+        clamp_min(sum(rate(cs_parser_hits_total{job="crowdsec"}[10m])), 1)
+        > ${toString (failingLogsThresholdPercents / 100)}
+      '';
       labels.severity = "critical";
       labels.category = "crowdsec";
+      annotations.title = "crowdsec parse errors";
       annotations.summary = "crowdsec is failing to read more than ${toString failingLogsThresholdPercents}% logs";
-      annotations.description = ''It's failure rate is {{ $value }}'';
+      annotations.description = ''Its failure rate is {{ $value | humanizePercentage }}'';
     }
     {
       alert = "CrowdsecNoBouncerPolling";
@@ -66,7 +72,10 @@ in {
     }
   ] ++ lib.optional withDailyDigest {
     alert = "CrowdsecDailyDigest";
-    expr = ''(sum(increase(cs_bucket_overflowed_total{job="crowdsec"}[24h])) or vector(-1)) and on() (hour(vector(time()) + 3600) == 7)'';
+    expr = ''
+      (sum by (host) (increase(cs_bucket_overflowed_total{job="crowdsec"}[24h])) or on() vector(-1))
+      and on() (hour(vector(time()) + 3600) == 7)
+    '';
     "for" = "0m";
     labels.severity = "digest";
     labels.category = "crowdsec";
