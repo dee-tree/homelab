@@ -1,11 +1,11 @@
 # system-manager module
-{pkgs, ...}: let
-  doas = import ./lib/doas.nix {inherit pkgs;};
-  testNtfyLocal = import ./lib/test-ntfy-local.nix {inherit pkgs;};
+{fleet, lib, pkgs, ...}: let
+  utilFiles = builtins.attrNames (
+    lib.filterAttrs (_: type: type == "regular") (builtins.readDir ./lib)
+  );
+
+  utils = map (util: import ./lib/${util} { inherit fleet lib pkgs; }) utilFiles;
 in {
   # Exposed as system-level package to the host
-  config.environment.systemPackages = [
-    doas
-    testNtfyLocal
-  ];
+  config.environment.systemPackages = utils;
 }

@@ -37,6 +37,10 @@ in {
     age.keyFile = "/var/lib/sops/key.txt";
   };
 
+  nix.settings."extra-trusted-public-keys" = [
+    "nix.deploy.hawk:ojG7u2lAQfjn/fhd4F/3JBvD24OZ/7NDHY4qFsKF/Sw="
+  ];
+
   systemd.tmpfiles.rules = logDirs ++
   [
     "d /var/lib/traefik/acme 0700 ${cfg.users.worker.name} ${cfg.users.worker.name} -"
@@ -60,5 +64,14 @@ in {
   # allow access to exposing http/https ports
   environment.etc."sysctl.d/90-rootless-ingress.conf".text = ''
     net.ipv4.ip_unprivileged_port_start = 80
+  '';
+
+  # To add homelab/shells binaries to the PATH.
+  environment.etc."fish/conf.d/nix-path.fish".text = ''
+    for p in /nix/var/nix/profiles/default/bin /run/system-manager/sw/bin
+        if test -d $p; and not contains -- $p $PATH
+            set -gx PATH $p $PATH
+        end
+    end
   '';
 }

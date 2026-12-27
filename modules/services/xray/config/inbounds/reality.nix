@@ -7,13 +7,13 @@
   ...
 }: let
   verbose = cfg.verbose || scfg.verbose;
-  
+
   mkClient = client: {
     email = client.username;
     flow = "xtls-rprx-vision";
     id = client.id;
   };
-  
+
   realityInbound = {
     tag = tags.inbound.vless;
     # listen = "0.0.0.0";
@@ -38,12 +38,9 @@
         target = "traefik:443"; # <- host as redirection target when connection is not reality
         privateKey = privateKey; # ${scfg.publicKey}
         maxTimeDiff = 86400000; # accept only connections with client time in range of 1 day precision (to avoid time difference attack)
-        serverNames = [
-          # TLS Certificate SAN names
-          derived.services.xray.maskingSni
-        ];
-        shortIds =
-          map (client: client.sid) scfg.vlessClients;
+        # TLS Certificate SAN names
+        serverNames = derived.services.xray.maskingSni;
+        shortIds = map (client: client.sid) scfg.vlessClients;
         show = verbose; # verbose reality logging
         xver = 1;
       };

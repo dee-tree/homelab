@@ -21,11 +21,6 @@
   };
 in {
   options = {
-    hostname = mkOption {
-      type = types.str;
-      description = "hostname where xray is hosted";
-    };
-
     masking = {
       sni = mkOption {
         type = types.nullOr types.str;

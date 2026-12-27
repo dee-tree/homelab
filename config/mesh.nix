@@ -1,14 +1,14 @@
 {
   enable = true; # Could be configured per-host
-  hub = "deelime";
+  hub = "deecherry";
   exit = "deedaddy";
   # lib.last (lib.splitString "/" mesh.subnet)
   subnet = "10.100.0.0/16";
   hosts = {
-    deelime = {
+    deecherry = {
       internalIp = "10.100.0.1";
-      wgPubKey = "TO5MxVwN802lXtqbdZHaA6YbZnbJJsE6O6bWtK6IbEo=";
-      vlessPubKey = "M9L_jCL8erY8fBM0TEFP4dCWbo-efAv5X81kAIZrsEA";
+      wgPubKey = "ZraeGT34b3jv+i/P4PUNy/lHJUj5Usakj1BlY8kmXU0=";
+      vlessPubKey = "HlKqcT1N076dK5Cq7fxymd2khzQ4_3Wy-j9tS84N0xI";
     };
     deeberry = {
       internalIp = "10.100.1.1";

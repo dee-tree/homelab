@@ -8,6 +8,9 @@ events {
 }
 
 stream {
+    map_hash_bucket_size 128;
+    map_hash_max_size 4096;
+
     map $status $bad_status {
         ~^[23]  0;  # Match 2xx and 3xx status codes
         default 1;  # everything else
@@ -17,7 +20,7 @@ stream {
                     'to $ssl_server_name';
 
     map $ssl_preread_server_name $pass_domains {
-        ${if xrayEnable then "${derived.services.xray.maskingSni} reality;" else ""}
+        ${if xrayEnable then lib.concatStringsSep "\n" (map (sni: "${sni} reality;") derived.services.xray.maskingSni) else ""}
         default fallthrough; # traefik fallthrough
     }
 

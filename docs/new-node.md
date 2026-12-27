@@ -117,3 +117,39 @@ And activate it:
 home-manager switch --flake </path/to/flake/dir>#<username>@<host>
 # host or both host and username could be omitted if matched with system
 ```
+
+## Add system-manager configuration
+
+1. add `config/hosts/<hostname>` configuration
+2. for `<hostname>.wan`, check interfaces list with `ip -br addr`
+3. add a node in `homelab.secrets`
+
+For system-manager deploy, signed trusted key is required to be set on target host.
+
+For the first deploy, on the target host:
+```sh
+echo 'require-sigs = false' | sudo tee -a /etc/nix/nix.conf
+# or just add the signature directly:
+echo 'extra-trusted-public-keys = nix.deploy.<host>:AAAA' | sudo tee -a /etc/nix/nix.conf
+sudo systemctl restart nix-daemon
+```
+After it, remove `require-sigs` from the config.
+
+See `nix.settings."extra-trusted-public-keys"` at `homelab/modules/core/default.nix` for pushable keys, and if you do deploy from non-known host, generate the key for it and populate to trusted public keys with:
+
+```sh
+# at deploy machine
+nix key generate-secret --key-name nix.deploy.<host> > ~/.nix.deploy.<host>.sk
+# and add the public key to trusted keys at the core.nix:
+nix key convert-secret-to-public < ~/.nix.deploy.<host>.sk
+```
+
+Do it manually with `/etc/nix/nix.conf`.
+
+## Set fish as a default shell
+
+```sh
+which fish # ensure fish is installed
+which fish | sudo tee -a /etc/shells
+chsh -s $(which fish)
+```

@@ -19,7 +19,7 @@
     sid = client.sid;
     flow = "xtls-rprx-vision";
     headerType = "none";
-    spx = "%2F";
+    spx = "/";
   };
 
   query = lib.concatStringsSep "&" (

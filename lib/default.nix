@@ -24,15 +24,19 @@
       (client: (client.username or "") == clientName)
       (throw "Xray client ${clientName} not found")
       scfg.vlessClients;
+
+    targetOf = client: let
+      m = builtins.match "(.+)@(.+)" client.username;
+    in if m == null then null else builtins.elemAt m 1;
+    name = if (targetOf client) == null then host else "${host}->${targetOf client}";
   in
     mkXrayRealityClientUri {
-      inherit client;
+      inherit client name;
 
       host = cfg.domain;
       publicKey = scfg.publicKey;
 
-      serverName = derived.services.xray.maskingSni;
-      name = "${host}";
+      serverName = builtins.head derived.services.xray.maskingSni;
     };
 in {
   lib = {

@@ -7,7 +7,7 @@
   tags,
   ...
 }: let
-  hubSni = fleet.${cfg.mesh.hub}.derived.services.xray.maskingSni;
+  hubSni = builtins.head fleet.${cfg.mesh.hub}.derived.services.xray.maskingSni;
   hubPubKey = fleet.${cfg.mesh.hub}.services.xray.publicKey;
   hubAddress = fleet.${cfg.mesh.hub}.domain;
 

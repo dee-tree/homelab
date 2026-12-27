@@ -24,11 +24,7 @@ flake-utils.lib.eachDefaultSystem (
 
     # Exposed as flake dev-shell
     devShells.default = pkgs.mkShellNoCC {
-      packages = with pkgs; [
-        sops
-        age
-        jq
-      ] ++ utils;
+      packages = (import ./utils.nix { inherit pkgs; }) ++ utils;
       shellHook = ''
         export SOPS_AGE_KEY_FILE="''${SOPS_AGE_KEY_FILE:-''${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt}"
 

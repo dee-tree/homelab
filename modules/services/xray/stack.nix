@@ -17,8 +17,8 @@
 
   assets = pkgs.runCommand "xray-assets" {} ''
     mkdir -p $out
-    cp ${geoip}   $out/geoip.dat
-    cp ${geosite} $out/geosite.dat
+    cp ${geoip}   $out/geoip.ru.dat
+    cp ${geosite} $out/geosite.ru.dat
     # to add extra rules, put it to $out/extra and refer to it via 'ext:extra.dat:tag'.
   '';
 in {

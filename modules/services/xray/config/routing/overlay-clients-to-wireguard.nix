@@ -4,7 +4,7 @@
   tags,
   lib,
   ...
-}: let 
+}: let
 
 wgClients = lib.attrNames (lib.filterAttrs (hostname: _: builtins.hasAttr hostname fleet && hostname != cfg.hostname) cfg.mesh.hosts);
 
@@ -21,13 +21,18 @@ in {
   rules = [
     {
       type = "field";
-      domain = [ "geosite:category-ru" "domain:ru" "domain:xn--p1ai" ];
-      outboundTag = tags.outbound.direct;
+      domain = [
+        "ext:geosite.ru.dat:category-ru"
+        "ext:geosite.ru.dat:ru-available-only-inside"
+        "domain:ru"
+        "domain:xn--p1ai"
+      ];
+      outboundTag = tags.outbound.block;
     }
     {
       type = "field";
       ip = [ "geoip:ru" ];
-      outboundTag = tags.outbound.direct;
+      outboundTag = tags.outbound.block;
     }
     (mkWgRouting (builtins.trace ("Overlay wg clients routing via xray: ${toString wgClients}") wgClients))
   ];

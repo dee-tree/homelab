@@ -7,6 +7,7 @@ rec {
     direct = "out-direct";
     block = "out-block";
     vless-hub = "out-vless-hub";
+    vless-deedaddy = "out-vless-deedaddy";
     wireguard = "out-wg";
   };
 }
