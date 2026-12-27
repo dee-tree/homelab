@@ -59,10 +59,12 @@ in {
         "--entrypoints.web-exposed.address=:80"
         "--entrypoints.web-exposed.http.redirections.entrypoint.to=websec-exposed"
         "--entrypoints.web-exposed.http.redirections.entrypoint.scheme=https"
+        "--entrypoints.web-exposed.http.aliasHeadersStrategy=delete"
 
         "--entrypoints.websec-exposed.address=:443"
         "--entrypoints.websec-exposed.http.tls=true"
         "--entrypoints.websec-exposed.http.tls.certresolver=production"
+        "--entrypoints.websec-exposed.http.aliasHeadersStrategy=delete"
         # trust nginx & xray
         "--entrypoints.websec-exposed.proxyProtocol.trustedIPs=10.90.0.10/32,10.90.0.11/32"
         "--entrypoints.websec-exposed.http.middlewares=crowdsec@file"
@@ -72,9 +74,11 @@ in {
         "--entrypoints.web.address=:88"
         "--entrypoints.web.http.redirections.entrypoint.to=websec"
         "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+        "--entrypoints.web.http.aliasHeadersStrategy=delete"
 
         "--entrypoints.websec.address=:4433"
         "--entrypoints.websec.http.tls=true"
+        "--entrypoints.websec.http.aliasHeadersStrategy=delete"
         # Inernal paths are not accessible outside for acme challenge.
         # - --entrypoints.websec.http.tls.certresolver=production
 

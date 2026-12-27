@@ -11,6 +11,7 @@ in {
 
   services.restic.disableWithReason = "No persistent data on host";
 
+  services.radicale.enable = true;
   services.prometheus.enable = false;
   services.node-exporter.enable = false;
   services.blackbox-exporter.enable = false;
