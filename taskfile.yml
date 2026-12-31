@@ -57,6 +57,15 @@ tasks:
           PATH: '["admin_password"]'
           GEN: openssl rand -hex 24
 
+  gen:xray:vless_private_key:
+    desc: 'xray.yaml → vless:private_key'
+    cmds:
+      - task: _sops-gen
+        vars:
+          FILE: xray.yaml
+          PATH: '["vless"]["private_key"]'
+          GEN: 'xray x25519 | awk "/^Private/{sub(/^[^:]*: /, \"\"); print}"'
+
   gen:wireguard:private_key:
     desc: 'wireguard.yaml → private_key'
     cmds:
