@@ -9,7 +9,9 @@ in {
   services.crowdsec.enable = true;
   services.wireguard.enable = true;
 
-  services.restic.disableWithReason = "No persistent data on host";
+  services.restic.enable = true;
+
+  services.paperless.enable = true;
 
   services.prometheus.enable = false;
   services.node-exporter.enable = false;

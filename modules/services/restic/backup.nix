@@ -78,7 +78,7 @@ in {
     (repo: _:
       lib.nameValuePair "restic-backups-${repo}" {
         Service.WorkingDirectory = scfg.exportRoot;
-        Service.ExecStartPost = lib.getExe (mkLastBackupMetricScript repo);
+        Service.ExecStartPost = lib.mkIf (hostConfig.services.node-exporter.enable) (lib.getExe (mkLastBackupMetricScript repo));
       })
     repos;
 }

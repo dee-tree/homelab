@@ -1,6 +1,7 @@
 { lib, cfg, derived }:
 let
   xrayEnable = cfg.services.xray.enable;
+  traefikEnable = cfg.services.traefik.enable;
 in
 ''
 events {
@@ -21,7 +22,8 @@ stream {
 
     map $ssl_preread_server_name $pass_domains {
         ${if xrayEnable then lib.concatStringsSep "\n" (map (sni: "${sni} reality;") derived.services.xray.maskingSni) else ""}
-        default fallthrough; # traefik fallthrough
+        # fallthrough to traefik or "deny" if traefik is not enabled
+        ${if traefikEnable then "default fallthrough;" else ''default "deny";''}
     }
 
     ${
@@ -34,8 +36,14 @@ stream {
       else ""
     }
 
-    upstream fallthrough {
-        server traefik:443;
+    ${
+      if traefikEnable then
+''
+      upstream fallthrough {
+          server traefik:443;
+      }
+''
+      else ""
     }
 
     server {
@@ -44,6 +52,9 @@ stream {
         proxy_pass      $pass_domains;
         ssl_preread     on;
         proxy_protocol  on;
+
+        # if no traefik enabled, deny
+        if ($backend = "deny") { return 403; }
 
         access_log /var/log/nginx/proxy.access.log basic;
         access_log /var/log/nginx/proxy.access.bad.log basic if=$bad_status;

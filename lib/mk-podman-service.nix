@@ -48,6 +48,7 @@
               HealthTimeout = "5s";
               HealthRetries = 3;
               HealthOnFailure = "kill";
+              HealthStartPeriod = "90s";
             };
           };
           environment = {

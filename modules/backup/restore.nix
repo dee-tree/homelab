@@ -38,23 +38,29 @@
     let
       own = scfg.dataOwner;
       ucfg = cfg.users;
+      runtimeUsername = ucfg.${scfg.runtimeUser}.name;
     in
       if own.mode == "container"
       then ''
-          chown -R -- ${q "${toString scfg.runtimeUser}:${toString scfg.runtimeUser}"} ${path}
-          cd / && /usr/sbin/runuser -u ${q scfg.runtimeUser} -- ${pkgs.coreutils}/bin/env \
-          HOME=${q config.users.users.${ucfg.${scfg.runtimeUser}.name}.home} \
+          echo "Restoring ownership over ${q path}"
+          chown -R -- ${q "${toString runtimeUsername}:${toString runtimeUsername}"} ${path}
+          cd / && /usr/sbin/runuser -u ${q runtimeUsername} -- ${pkgs.coreutils}/bin/env \
+          HOME=${q config.users.users.${runtimeUsername}.home} \
           XDG_RUNTIME_DIR=${q "/run/user/${toString ucfg.${scfg.runtimeUser}.id}"} \
           PATH=/usr/bin:/bin:${pkgs.podman}/bin \
           ${pkgs.podman}/bin/podman unshare chown -R -- ${q "${toString own.uid}:${toString own.gid}"} ${path}
       ''
       else if own.mode == "host"
       then ''
+        echo "Restoring ownership over ${q path}"
         chown -R -- ${q "${own.user}:${own.group}"} ${path}
       ''
-      else ''
-        chown -R -- ${q "${scfg.runtimeUser}:${scfg.runtimeUser}"} ${path}
-      '';
+      else if own.mode == "runtime"
+      then ''
+        echo "Restoring ownership over ${q path}"
+        chown -R -- ${q "${runtimeUsername}:${runtimeUsername}"} ${path}
+      ''
+      else throw "mkChown: unknown data owner mode: ${own.mode}";
 
     apply = pkgs.writeShellScript "backup-restore-${name}" ''
       set -Eeuo pipefail
@@ -90,7 +96,7 @@
         exit 1
       fi
 
-      sources=( ${q (map toString b.sources)} )
+      sources=( ${lib.escapeShellArgs (map toString b.sources)} )
       stage=${q stage}
 
       rollbackRoot=${q cfg.services.restic.restore.rollbackRoot}
@@ -170,6 +176,7 @@
 
       # Restore
       for live in "''${sources[@]}"; do
+          echo "Restoring $live"
           [[ "$live" == /* && "$live" != / ]]
           [[ "$live" != */ ]]
           test -d "$(dirname -- "$live")"

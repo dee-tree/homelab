@@ -19,4 +19,5 @@
   radicale = 21021;
   obsidian-livesync = 21031;
   librechat = 21041;
+  paperless = 21051;
 }

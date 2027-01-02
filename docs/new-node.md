@@ -26,6 +26,12 @@ sudo chmod 0440 /etc/sudoers.d/<username>
 sudo visudo -c # syntax check
 ```
 
+## Change root password
+
+```sh
+sudo passwd root
+```
+
 ## Install ssh key
 
 ```sh
@@ -41,6 +47,17 @@ sudo nvim /etc/ssh/sshd_config
 
 > [!WARNING]
 > Don't forget to open a port for firewall!
+
+> [!NOTE]
+> Firewall 'ufw' installation at ubuntu:
+> ```sh
+> sudo apt install ufw
+> sudo ufw allow OpenSSH
+> sudo ufw allow <custom_ssh_port>/tcp
+> sudo ufw default deny incoming
+> sudo ufw default allow outgoing
+> sudo ufw enable
+> ```
 
 ```sh
 sudo ufw status
